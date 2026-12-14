@@ -1,16 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BadgeCheck, Hammer, Ruler, Truck } from "lucide-react";
+import { getHomeContent } from "@/lib/home-content";
 import { MaterialHero } from "@/components/material-hero";
 import { ProductCard } from "@/components/product-card";
 import { SectionHeader } from "@/components/section-header";
 import { getCategories, getFeaturedProducts, getPosts, getProjects } from "@/lib/queries";
 import { processSteps, services } from "@/lib/services";
 import { formatDate, formatVnd } from "@/lib/format";
-import { site } from "@/lib/site";
+
+const commitmentIcons = [Hammer, BadgeCheck, Truck, Ruler];
 
 export default async function HomePage() {
-  const [categories, featured, projects, posts] = await Promise.all([
+  const [home, categories, featured, projects, posts] = await Promise.all([
+    getHomeContent(),
     getCategories(),
     getFeaturedProducts(8),
     getProjects({ featured: true, limit: 3 }),
@@ -19,12 +22,13 @@ export default async function HomePage() {
 
   return (
     <>
-      <MaterialHero />
+      <MaterialHero content={home} />
 
       {/* Danh mục */}
+      {home.showCategories && (
       <section aria-labelledby="danh-muc" className="border-y border-line bg-plaster/60">
         <div className="container-page py-14">
-          <SectionHeader id="danh-muc" title="Mua theo phòng và món đồ" link={{ href: "/san-pham", label: "Tất cả sản phẩm" }} />
+          <SectionHeader id="danh-muc" title={home.categoriesTitle} link={{ href: "/san-pham", label: "Tất cả sản phẩm" }} />
           <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {categories.map((c) => (
               <li key={c.id}>
@@ -47,13 +51,15 @@ export default async function HomePage() {
           </ul>
         </div>
       </section>
+      )}
 
       {/* Sản phẩm nổi bật */}
+      {home.showFeatured && (
       <section aria-labelledby="noi-bat" className="container-page py-20">
         <SectionHeader
           id="noi-bat"
-          title="Được chọn nhiều tháng này"
-          description="Làm tại xưởng DoTiHome, giao và lắp đặt miễn phí trong nội thành cho đơn từ 5 triệu."
+          title={home.featuredTitle}
+          description={home.featuredDescription}
           link={{ href: "/san-pham", label: "Xem cả cửa hàng" }}
         />
         <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4">
@@ -62,33 +68,35 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+      )}
 
       {/* Cam kết */}
+      {home.showCommitments && (
       <section aria-label="Cam kết của DoTiHome" className="container-page">
         <ul className="grid gap-px overflow-hidden rounded-[6px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { icon: Hammer, title: "Xưởng sản xuất riêng", body: "Đồ gỗ làm tại xưởng, kiểm soát từng mối ghép." },
-            { icon: BadgeCheck, title: "Bảo hành đến 5 năm", body: "Khung gỗ tự nhiên bảo hành 60 tháng." },
-            { icon: Truck, title: "Giao và lắp miễn phí", body: `Nội thành cho đơn từ ${formatVnd(site.shipping.freeFrom)}.` },
-            { icon: Ruler, title: "Đo đạc tận nơi", body: "Khảo sát miễn phí khi đặt thiết kế hoặc đóng đồ." },
-          ].map(({ icon: Icon, title, body }) => (
-            <li key={title} className="flex gap-4 bg-paper p-6">
+          {home.commitments.map(({ title, body }, i) => {
+            const Icon = commitmentIcons[i];
+            return (
+            <li key={i} className="flex gap-4 bg-paper p-6">
               <Icon className="mt-0.5 size-6 shrink-0 text-walnut" aria-hidden />
               <div>
                 <p className="font-semibold">{title}</p>
                 <p className="mt-1 text-sm text-ink-soft">{body}</p>
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       </section>
+      )}
 
       {/* Dịch vụ */}
+      {home.showServices && (
       <section aria-labelledby="dich-vu" className="mt-24 bg-ink text-paper">
         <div className="container-page grid gap-14 py-20 lg:grid-cols-2">
           <div>
             <h2 id="dich-vu" className="text-4xl text-paper sm:text-5xl">
-              Cần làm cả căn nhà? DoTiHome nhận từ bản vẽ đến ngày dọn vào.
+              {home.servicesTitle}
             </h2>
             <ul className="mt-10 divide-y divide-paper/15 border-y border-paper/15">
               {services.map((s) => (
@@ -110,12 +118,12 @@ export default async function HomePage() {
               ))}
             </ul>
             <Link href="/dat-lich" className="btn btn-light mt-10">
-              Ước tính chi phí cho nhà bạn
+              {home.servicesButton}
             </Link>
           </div>
 
           <div>
-            <h3 className="font-sans text-lg font-semibold text-oak">Quy trình làm việc</h3>
+            <h3 className="font-sans text-lg font-semibold text-oak">{home.processTitle}</h3>
             <ol className="mt-6 space-y-8">
               {processSteps.map((step, i) => (
                 <li key={step.title} className="grid grid-cols-[3rem_1fr] gap-4">
@@ -132,10 +140,12 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Dự án */}
+      {home.showProjects && projects.length > 0 && (
       <section aria-labelledby="du-an" className="container-page py-24">
-        <SectionHeader id="du-an" title="Những ngôi nhà đã hoàn thiện" link={{ href: "/du-an", label: "Xem tất cả dự án" }} />
+        <SectionHeader id="du-an" title={home.projectsTitle} link={{ href: "/du-an", label: "Xem tất cả dự án" }} />
         <div className="mt-10 grid gap-6 lg:grid-cols-[1.35fr_1fr] lg:grid-rows-2">
           {projects.map((p, i) => (
             <Link
@@ -165,11 +175,13 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+      )}
 
       {/* Cẩm nang */}
+      {home.showPosts && posts.length > 0 && (
       <section aria-labelledby="cam-nang" className="border-t border-line">
         <div className="container-page py-20">
-          <SectionHeader id="cam-nang" title="Cẩm nang trước khi làm nội thất" link={{ href: "/cam-nang", label: "Đọc thêm" }} />
+          <SectionHeader id="cam-nang" title={home.postsTitle} link={{ href: "/cam-nang", label: "Đọc thêm" }} />
           <div className="mt-10 grid gap-10 md:grid-cols-3">
             {posts.map((post) => (
               <article key={post.id}>
@@ -191,6 +203,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      )}
     </>
   );
 }

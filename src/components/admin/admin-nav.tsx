@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck, FileText, Gauge, Images, Package, Palette, ShoppingCart, Users } from "lucide-react";
+import { CalendarCheck, FileText, Gauge, House, Images, Package, Palette, ShoppingCart, Users } from "lucide-react";
 
 const items = [
   { href: "/admin", label: "Tổng quan", icon: Gauge, exact: true },
@@ -12,6 +12,7 @@ const items = [
   { href: "/admin/du-an", label: "Dự án", icon: Images },
   { href: "/admin/bai-viet", label: "Bài viết", icon: FileText },
   { href: "/admin/khach-hang", label: "Khách hàng", icon: Users },
+  { href: "/admin/trang-chu", label: "Trang chủ", icon: House },
   { href: "/admin/thuong-hieu", label: "Thương hiệu", icon: Palette },
 ];
 

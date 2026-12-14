@@ -3,69 +3,35 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { img } from "@/lib/images";
+import { swatchCss, type HomeContent } from "@/lib/home-defaults";
 
-const materials = [
-  {
-    id: "oc-cho",
-    name: "Gỗ óc chó",
-    note: "Nâu sô-cô-la, vân uốn lượn. Dùng cho giường, kệ tivi và bàn ăn cao cấp.",
-    image: img.bedroomWarm,
-    alt: "Phòng ngủ với giường và tủ đầu giường gỗ óc chó tông nâu ấm",
-    query: "óc chó",
-    swatch: "repeating-linear-gradient(100deg,#4a2e1d 0 6px,#5b3b26 6px 11px,#6a4630 11px 14px,#553522 14px 20px)",
-  },
-  {
-    id: "soi-trang",
-    name: "Gỗ sồi trắng",
-    note: "Sáng màu, vân thẳng, rất cứng. Hợp bàn ăn và tủ bếp cho căn hộ.",
-    image: img.diningWood,
-    alt: "Phòng ăn với bàn gỗ sồi sáng màu cạnh cửa sổ lớn",
-    query: "sồi",
-    swatch: "repeating-linear-gradient(95deg,#d8bb92 0 5px,#c9a57b 5px 9px,#e2c9a6 9px 15px,#cfae86 15px 19px)",
-  },
-  {
-    id: "vai-lanh",
-    name: "Vải lanh & bouclé",
-    note: "Mềm, thoáng, ấm tay. Dùng cho sofa, ghế bành và đầu giường bọc nệm.",
-    image: img.livingWarm,
-    alt: "Phòng khách với sofa bọc vải màu be và ghế bành",
-    query: "vải",
-    swatch:
-      "radial-gradient(circle at 30% 30%,#efe7da 0 2px,transparent 3px) 0 0/7px 7px,radial-gradient(circle at 70% 70%,#d9cdb9 0 2px,transparent 3px) 0 0/7px 7px,#e6dccb",
-  },
-  {
-    id: "nhung-reu",
-    name: "Nhung xanh rêu",
-    note: "Mặt vải mịn, đổi sắc theo ánh sáng. Điểm nhấn cho phòng khách tông gỗ.",
-    image: img.livingGreenWall,
-    alt: "Phòng khách tường xanh rêu với sofa và đồ gỗ tông sáng",
-    query: "nhung",
-    swatch: "linear-gradient(135deg,#55633f,#3d4a2e 55%,#2c3621)",
-  },
-];
+type HeroContent = Pick<
+  HomeContent,
+  "heroTitle" | "heroIntro" | "heroMaterialsLabel" | "heroPrimaryLabel" | "heroSecondaryLabel" | "materials"
+>;
 
-export function MaterialHero() {
+export function MaterialHero({ content }: { content: HeroContent }) {
+  const { materials } = content;
   const [active, setActive] = useState(0);
-  const m = materials[active];
+  const m = materials[Math.min(active, materials.length - 1)];
 
   return (
     <section className="container-page grid items-center gap-10 pb-16 pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:pb-24 lg:pt-14">
       <div className="max-w-xl">
         <h1 className="text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-[4.25rem]">
-          Nội thất gỗ thật, làm cho nhà ở mỗi ngày
+          {content.heroTitle}
         </h1>
         <p className="mt-6 max-w-[46ch] text-lg text-ink-soft">
-          DoTiHome bán đồ gỗ làm tại xưởng riêng và nhận thiết kế, thi công trọn gói cho căn hộ, nhà phố. Chọn một chất
-          liệu để xem nó trông thế nào trong một căn phòng thật.
+          {content.heroIntro}
         </p>
 
+        {materials.length > 1 && (
         <fieldset className="mt-8">
-          <legend className="text-sm font-semibold">Chất liệu</legend>
-          <div className="mt-3 flex flex-wrap gap-3" role="radiogroup" aria-label="Chọn chất liệu">
+          <legend className="text-sm font-semibold">{content.heroMaterialsLabel}</legend>
+          <div className="mt-3 flex flex-wrap gap-3" role="radiogroup" aria-label={content.heroMaterialsLabel}>
             {materials.map((item, i) => (
               <button
-                key={item.id}
+                key={item.name + i}
                 type="button"
                 role="radio"
                 aria-checked={i === active}
@@ -74,7 +40,7 @@ export function MaterialHero() {
               >
                 <span
                   className="size-8 rounded-full ring-1 ring-black/10"
-                  style={{ background: item.swatch }}
+                  style={{ background: swatchCss(item.swatch) }}
                   aria-hidden
                 />
                 {item.name}
@@ -82,13 +48,14 @@ export function MaterialHero() {
             ))}
           </div>
         </fieldset>
+        )}
 
         <div className="mt-10 flex flex-wrap gap-3">
           <Link href="/san-pham" className="btn btn-primary">
-            Xem sản phẩm
+            {content.heroPrimaryLabel}
           </Link>
           <Link href="/dat-lich" className="btn btn-outline">
-            Đặt lịch tư vấn miễn phí
+            {content.heroSecondaryLabel}
           </Link>
         </div>
       </div>
@@ -97,13 +64,14 @@ export function MaterialHero() {
         <div className="relative aspect-[4/3] overflow-hidden rounded-[6px] bg-plaster lg:aspect-[5/4]">
           {materials.map((item, i) => (
             <Image
-              key={item.id}
+              key={item.name + i}
               src={item.image}
               alt={i === active ? item.alt : ""}
               aria-hidden={i !== active}
               fill
               priority={i === 0}
               sizes="(min-width: 1024px) 58vw, 100vw"
+              unoptimized={item.image.startsWith("/uploads/")}
               className={`object-cover transition-opacity duration-500 ${i === active ? "opacity-100" : "opacity-0"}`}
             />
           ))}

@@ -148,7 +148,7 @@ export const bookings = pgTable("bookings", {
 /** Cài đặt website dạng khóa - giá trị (thương hiệu, liên hệ, chuyển khoản), sửa trong /admin/thuong-hieu. */
 export const settings = pgTable("settings", {
   key: varchar("key", { length: 60 }).primaryKey(),
-  value: jsonb("value").$type<Record<string, string | null>>().notNull(),
+  value: jsonb("value").$type<Record<string, unknown>>().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -14,6 +14,7 @@ import { slugify } from "@/lib/format";
 import type { FormState } from "@/lib/validation";
 import { uploadDir } from "@/lib/uploads";
 import { SETTINGS_KEY } from "@/lib/settings";
+import { HOME_KEY } from "@/lib/home-content";
 
 /* ---------- tiện ích ---------- */
 
@@ -314,4 +315,78 @@ export async function saveSettings(_prev: FormState, formData: FormData): Promis
     .onConflictDoUpdate({ target: schema.settings.key, set: { value: parsed.data, updatedAt: new Date() } });
   revalidatePath("/", "layout");
   redirect("/admin/thuong-hieu?da-luu=1");
+}
+
+/* ---------- nội dung trang chủ ---------- */
+
+const homeText = (max: number) => z.string().trim().max(max, `Tối đa ${max} ký tự`);
+
+const materialSchema = z.object({
+  name: z.string().trim().min(1, "Nhập tên chất liệu").max(40, "Tối đa 40 ký tự"),
+  note: homeText(200),
+  image: imageUrl,
+  alt: homeText(160),
+  query: homeText(60),
+  swatch: z.string().trim().regex(/^([a-z-]+|#[0-9a-fA-F]{6})$/, "Màu không hợp lệ"),
+});
+
+const homeSchema = z.object({
+  heroTitle: homeText(120),
+  heroIntro: homeText(400),
+  heroMaterialsLabel: homeText(40),
+  heroPrimaryLabel: homeText(40),
+  heroSecondaryLabel: homeText(40),
+  materials: z.array(materialSchema).max(8, "Tối đa 8 chất liệu"),
+  showCategories: z.boolean(),
+  categoriesTitle: homeText(120),
+  showFeatured: z.boolean(),
+  featuredTitle: homeText(120),
+  featuredDescription: homeText(300),
+  showCommitments: z.boolean(),
+  commitments: z.array(z.object({ title: homeText(60), body: homeText(160) })).length(4),
+  showServices: z.boolean(),
+  servicesTitle: homeText(160),
+  servicesButton: homeText(50),
+  processTitle: homeText(60),
+  showProjects: z.boolean(),
+  projectsTitle: homeText(120),
+  showPosts: z.boolean(),
+  postsTitle: homeText(120),
+});
+
+export async function saveHome(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const str = (k: string) => String(formData.get(k) ?? "");
+  let materials: unknown = [];
+  try {
+    materials = JSON.parse(str("materials") || "[]");
+  } catch {
+    return { ok: false, message: "Danh sách chất liệu bị lỗi, hãy tải lại trang và thử lại.", values: values(formData) };
+  }
+  const input = {
+    ...Object.fromEntries(
+      Object.entries(homeSchema.shape)
+        .filter(([, s]) => s instanceof z.ZodString)
+        .map(([k]) => [k, str(k)]),
+    ),
+    ...Object.fromEntries(Object.keys(homeSchema.shape).filter((k) => k.startsWith("show")).map((k) => [k, formData.get(k) === "on"])),
+    materials,
+    commitments: [0, 1, 2, 3].map((i) => ({ title: str(`commitment${i}Title`), body: str(`commitment${i}Body`) })),
+  };
+  const parsed = homeSchema.safeParse(input);
+  if (!parsed.success) {
+    const flat = z.flattenError(parsed.error).fieldErrors as Record<string, string[] | undefined>;
+    // Lỗi trong một chất liệu (ví dụ thiếu ảnh) được gom về ô "materials".
+    const materialIssues = parsed.error.issues.filter((i) => i.path[0] === "materials");
+    if (materialIssues.length) {
+      flat.materials = materialIssues.map((i) => (typeof i.path[1] === "number" ? `Chất liệu ${i.path[1] + 1}: ${i.message}` : i.message));
+    }
+    return { ok: false, message: "Vui lòng kiểm tra lại các trường được đánh dấu.", errors: flat, values: values(formData) };
+  }
+  await db
+    .insert(schema.settings)
+    .values({ key: HOME_KEY, value: parsed.data })
+    .onConflictDoUpdate({ target: schema.settings.key, set: { value: parsed.data, updatedAt: new Date() } });
+  revalidatePath("/", "layout");
+  redirect("/admin/trang-chu?da-luu=1");
 }
