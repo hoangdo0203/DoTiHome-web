@@ -66,10 +66,12 @@ export { phoneHref } from "./phone";
 export const zaloHref = (zalo: string) => (/^https?:\/\//.test(zalo) ? zalo : `https://zalo.me/${zalo.replace(/\D/g, "")}`);
 
 
-export function socialLinks(s: Pick<SiteSettings, "facebook" | "tiktok" | "zalo">): SocialLink[] {
+export function socialLinks(s: Pick<SiteSettings, "facebook" | "tiktok" | "zalo" | "phone">): SocialLink[] {
   const out: SocialLink[] = [];
   if (s.facebook) out.push({ kind: "facebook", label: "Facebook", href: s.facebook });
   if (s.tiktok) out.push({ kind: "tiktok", label: "TikTok", href: s.tiktok });
-  if (s.zalo) out.push({ kind: "zalo", label: "Zalo", href: zaloHref(s.zalo) });
+  // Chưa nhập Zalo thì dùng số điện thoại (đa số cửa hàng dùng chung số cho Zalo).
+  const zalo = s.zalo || s.phone;
+  if (zalo) out.push({ kind: "zalo", label: "Zalo", href: zaloHref(zalo) });
   return out;
 }

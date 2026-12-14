@@ -1,6 +1,6 @@
 export type SocialLink = { kind: "facebook" | "tiktok" | "zalo"; label: string; href: string };
 
-function Icon({ kind }: { kind: SocialLink["kind"] }) {
+export function SocialIcon({ kind }: { kind: SocialLink["kind"] }) {
   if (kind === "zalo") {
     return (
       <span className="text-[11px] font-bold tracking-tight" aria-hidden>
@@ -33,7 +33,7 @@ export function SocialLinks({ links, className = "" }: { links: SocialLink[]; cl
             aria-label={`DoTiHome trên ${l.label}`}
             className="grid size-11 place-items-center rounded-full border border-current/25 transition-colors hover:border-current"
           >
-            <Icon kind={l.kind} />
+            <SocialIcon kind={l.kind} />
           </a>
         </li>
       ))}
