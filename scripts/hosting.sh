@@ -56,6 +56,6 @@ case "${1:-}" in
   ensure) running || start >>"$LOG" 2>&1 ;;
   deploy)
     cd "$APP_DIR" || exit 1
-    git pull --ff-only && npm install --include=dev --no-audit --no-fund && npm run build:webpack && stop && npm run db:setup && start ;;
+    git checkout -- package-lock.json && git pull --ff-only && npm install --include=dev --no-audit --no-fund && npm run build:webpack && stop && npm run db:setup && start ;;
   *) sed -n 2,10p "$0" ;;
 esac
