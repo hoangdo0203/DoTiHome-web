@@ -12,6 +12,7 @@ import type { BookingStatus, OrderStatus } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { slugify } from "@/lib/format";
 import type { FormState } from "@/lib/validation";
+import { uploadDir } from "@/lib/uploads";
 
 /* ---------- tiện ích ---------- */
 
@@ -275,7 +276,7 @@ export async function uploadImage(formData: FormData): Promise<{ url?: string; e
   if (process.env.VERCEL) {
     return { error: "Chưa bật Vercel Blob nên chưa tải ảnh lên được. Hãy dán đường dẫn ảnh, hoặc bật Blob trong Vercel." };
   }
-  const dir = path.join(process.cwd(), "public", "uploads");
+  const dir = uploadDir();
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, name), Buffer.from(await file.arrayBuffer()));
   return { url: `/uploads/${name}` };

@@ -52,9 +52,13 @@ async function main() {
         role: "admin",
       });
       console.log(`✓ Đã tạo tài khoản admin ${email}`);
-    } else if (existing[0].role !== "admin") {
-      await db.update(schema.users).set({ role: "admin" }).where(eq(schema.users.email, email));
-      console.log(`✓ Đã cấp quyền admin cho ${email}`);
+    } else {
+      // ADMIN_PASSWORD trong file cấu hình là mật khẩu chuẩn: chạy lại setup sẽ đồng bộ mật khẩu và quyền admin.
+      await db
+        .update(schema.users)
+        .set({ role: "admin", passwordHash: await bcrypt.hash(password, 10) })
+        .where(eq(schema.users.email, email));
+      console.log(`✓ Đã cập nhật mật khẩu và quyền admin cho ${email}`);
     }
   } else {
     console.warn("! Chưa đặt ADMIN_EMAIL / ADMIN_PASSWORD nên chưa tạo tài khoản admin");

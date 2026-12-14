@@ -23,6 +23,10 @@ npm run dev                  # mở http://localhost:3000
 
 Khi `DATABASE_URL` để trống, website dùng PGlite (PostgreSQL chạy ngay trong Node), dữ liệu lưu ở thư mục `.data/`. Xóa thư mục này rồi chạy lại `npm run db:setup` để làm mới dữ liệu.
 
+## Đưa lên hosting cPanel
+
+Xem hướng dẫn từng bước trong [DEPLOY-CPANEL.md](DEPLOY-CPANEL.md).
+
 ## Đưa lên Vercel
 
 1. Đăng ký Vercel tại vercel.com bằng tài khoản GitHub (gói Hobby miễn phí).
