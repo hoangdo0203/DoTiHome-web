@@ -9,6 +9,7 @@
 #   bash scripts/hosting.sh ensure    bật lại nếu bị tắt (dùng cho Cron)
 #   bash scripts/hosting.sh deploy    lấy code mới từ GitHub, build và khởi động lại
 #   bash scripts/hosting.sh setup-db  tắt website, cập nhật database / mật khẩu admin, bật lại
+#   bash scripts/hosting.sh backup    sao lưu database vào .data/backups (giữ 7 bản)
 #
 # Với PGlite (không đặt DATABASE_URL), chỉ một tiến trình được mở database:
 # phải tắt hẳn website trước khi chạy npm run db:setup. Lệnh deploy và setup-db tự làm việc này
@@ -81,6 +82,18 @@ stop() {
   echo "Đã tắt website"
 }
 
+# Sao lưu database khi website đã tắt (bản chép lúc tắt là bản an toàn); giữ 7 bản gần nhất.
+backup() {
+  [ -d "$DATA_DIR/pglite" ] || return 0
+  server_pids >/dev/null && { echo "Website còn chạy, không sao lưu được"; return 1; }
+  mkdir -p "$DATA_DIR/backups"
+  local dest
+  dest="$DATA_DIR/backups/pglite-$(date +%Y%m%d-%H%M%S)"
+  cp -a "$DATA_DIR/pglite" "$dest" && echo "Đã sao lưu database vào $dest"
+  # shellcheck disable=SC2012
+  ls -1d "$DATA_DIR"/backups/pglite-* 2>/dev/null | sort | head -n -7 | xargs -r rm -rf
+}
+
 lock() {
   touch "$LOCK"
   trap 'rm -f "$LOCK"' EXIT
@@ -104,6 +117,7 @@ case "${1:-}" in
       npm install --include=dev --no-audit --no-fund &&
       npm run build:webpack || exit 1
     stop
+    backup
     if ! npm run db:setup; then
       echo "Cập nhật database bị lỗi. Bật lại website với dữ liệu hiện có…"
       start
@@ -115,8 +129,17 @@ case "${1:-}" in
     cd "$APP_DIR" || exit 1
     lock
     stop
+    backup
     npm run db:setup
     start
     ;;
-  *) sed -n 2,15p "$0" ;;
+  backup)
+    # Tắt website khoảng vài giây để chép database, rồi bật lại.
+    cd "$APP_DIR" || exit 1
+    lock
+    stop
+    backup
+    start
+    ;;
+  *) sed -n 2,16p "$0" ;;
 esac
