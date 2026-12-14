@@ -16,7 +16,14 @@ export function Wordmark({ className = "h-[15px] w-auto" }: { className?: string
   );
 }
 
-export function Logo({ onDark = false }: { onDark?: boolean }) {
+/** Logo trên website. Có ảnh logo tải lên trong /admin/thuong-hieu thì hiện ảnh đó, không thì hiện logo mặc định. */
+export function Logo({ onDark = false, src }: { onDark?: boolean; src?: string | null }) {
+  if (src) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- logo tải lên có tỉ lệ bất kỳ, cần chiều rộng tự động
+      <img src={src} alt="DOTI HOME" className="block h-10 w-auto max-w-[200px] object-contain" />
+    );
+  }
   return (
     <span className={`inline-flex items-center gap-2.5 ${onDark ? "text-paper" : "text-[#373536]"}`}>
       <LogoMark />

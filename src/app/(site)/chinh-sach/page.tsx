@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
+import { getSettings } from "@/lib/settings";
 import { formatVnd } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Giao hàng, đổi trả và bảo hành" };
 
-export default function PolicyPage() {
+export default async function PolicyPage() {
+  const contact = await getSettings();
   return (
     <div className="container-page max-w-3xl py-14">
       <h1 className="text-5xl">Giao hàng, đổi trả và bảo hành</h1>
@@ -25,7 +27,7 @@ export default function PolicyPage() {
         <h2 id="bao-hanh">Bảo hành</h2>
         <p>Khung gỗ tự nhiên bảo hành đến 60 tháng, đệm và vải bọc 24 tháng. Bảo hành không áp dụng cho hư hỏng do ngâm nước hoặc va đập mạnh.</p>
         <h2 id="lien-he">Liên hệ</h2>
-        <p>Gọi {site.phone} hoặc gửi email {site.email}, {site.hours}.</p>
+        <p>Gọi {contact.phone} hoặc gửi email {contact.email}, {contact.hours}.</p>
       </div>
     </div>
   );

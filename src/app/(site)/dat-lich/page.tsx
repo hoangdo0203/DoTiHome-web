@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Phone } from "lucide-react";
 import { BookingForm } from "./booking-form";
 import { getCurrentUser } from "@/lib/auth";
-import { site } from "@/lib/site";
+import { getSettings, phoneHref } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Đặt lịch tư vấn và ước tính chi phí",
@@ -13,7 +13,7 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function BookingPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const user = await getCurrentUser();
+  const [user, { phone }] = await Promise.all([getCurrentUser(), getSettings()]);
   return (
     <div className="container-page py-14">
       <div className="max-w-3xl">
@@ -24,7 +24,7 @@ export default async function BookingPage({ searchParams }: { searchParams: SP }
         </p>
         <p className="mt-4 inline-flex items-center gap-2 text-[0.95rem]">
           <Phone className="size-4 text-walnut" aria-hidden />
-          Muốn nói chuyện ngay? Gọi <a href={site.phoneHref} className="link whitespace-nowrap font-semibold">{site.phone}</a>
+          Muốn nói chuyện ngay? Gọi <a href={phoneHref(phone)} className="link whitespace-nowrap font-semibold">{phone}</a>
         </p>
       </div>
       <BookingForm

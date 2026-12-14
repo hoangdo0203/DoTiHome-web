@@ -13,6 +13,7 @@ import { requireAdmin } from "@/lib/auth";
 import { slugify } from "@/lib/format";
 import type { FormState } from "@/lib/validation";
 import { uploadDir } from "@/lib/uploads";
+import { SETTINGS_KEY } from "@/lib/settings";
 
 /* ---------- tiện ích ---------- */
 
@@ -280,4 +281,37 @@ export async function uploadImage(formData: FormData): Promise<{ url?: string; e
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, name), Buffer.from(await file.arrayBuffer()));
   return { url: `/uploads/${name}` };
+}
+
+/* ---------- cài đặt thương hiệu ---------- */
+
+const optionalImage = z.union([z.literal("").transform(() => null), imageUrl]);
+const required = (label: string) => z.string().trim().min(1, `Nhập ${label}`).max(300, "Quá dài");
+
+const settingsSchema = z.object({
+  logo: optionalImage,
+  logoDark: optionalImage,
+  favicon: optionalImage,
+  description: z.string().trim().min(10, "Viết ít nhất một câu giới thiệu").max(400, "Tối đa 400 ký tự"),
+  phone: z.string().trim().regex(/^\+?[\d .-]{8,20}$/, "Số điện thoại chỉ gồm số, dấu cách, dấu chấm hoặc gạch ngang"),
+  email: z.email("Email chưa đúng định dạng"),
+  showroom: required("địa chỉ"),
+  hours: required("giờ mở cửa"),
+  bankName: required("tên ngân hàng"),
+  bankAccount: required("số tài khoản"),
+  bankHolder: required("tên chủ tài khoản"),
+});
+
+export async function saveSettings(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const parsed = settingsSchema.safeParse(
+    Object.fromEntries(Object.keys(settingsSchema.shape).map((k) => [k, String(formData.get(k) ?? "").trim()])),
+  );
+  if (!parsed.success) return invalid(formData, parsed.error);
+  await db
+    .insert(schema.settings)
+    .values({ key: SETTINGS_KEY, value: parsed.data })
+    .onConflictDoUpdate({ target: schema.settings.key, set: { value: parsed.data, updatedAt: new Date() } });
+  revalidatePath("/", "layout");
+  redirect("/admin/thuong-hieu?da-luu=1");
 }

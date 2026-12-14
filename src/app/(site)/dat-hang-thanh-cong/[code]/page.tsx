@@ -7,7 +7,7 @@ import { CircleCheck } from "lucide-react";
 import { db, schema } from "@/db";
 import { getSession } from "@/lib/auth";
 import { formatVnd } from "@/lib/format";
-import { site } from "@/lib/site";
+import { getSettings } from "@/lib/settings";
 import { ClearCart } from "./clear-cart";
 
 export const metadata: Metadata = { title: "Đặt hàng thành công", robots: { index: false } };
@@ -18,7 +18,7 @@ export default async function OrderSuccessPage({ params }: { params: Promise<{ c
   if (!order) notFound();
 
   // Chỉ người vừa đặt (cookie) hoặc chủ tài khoản mới xem được chi tiết đơn.
-  const [store, session] = await Promise.all([cookies(), getSession()]);
+  const [store, session, site] = await Promise.all([cookies(), getSession(), getSettings()]);
   const canSee = store.get("dth_last_order")?.value === code || (session && session.uid === order.userId);
   const items = canSee ? await db.select().from(schema.orderItems).where(eq(schema.orderItems.orderId, order.id)) : [];
 
@@ -36,9 +36,9 @@ export default async function OrderSuccessPage({ params }: { params: Promise<{ c
         <section aria-labelledby="ck" className="mt-10 rounded-[6px] border-[1.5px] border-moss bg-white p-6">
           <h2 id="ck" className="font-sans text-lg font-semibold">Thông tin chuyển khoản</h2>
           <dl className="mt-4 grid grid-cols-[9rem_1fr] gap-y-2 text-[0.95rem]">
-            <dt className="text-ink-soft">Ngân hàng</dt><dd>{site.bank.name}</dd>
-            <dt className="text-ink-soft">Số tài khoản</dt><dd className="font-semibold">{site.bank.account}</dd>
-            <dt className="text-ink-soft">Chủ tài khoản</dt><dd>{site.bank.holder}</dd>
+            <dt className="text-ink-soft">Ngân hàng</dt><dd>{site.bankName}</dd>
+            <dt className="text-ink-soft">Số tài khoản</dt><dd className="font-semibold">{site.bankAccount}</dd>
+            <dt className="text-ink-soft">Chủ tài khoản</dt><dd>{site.bankHolder}</dd>
             <dt className="text-ink-soft">Số tiền</dt><dd className="font-semibold">{formatVnd(order.total)}</dd>
             <dt className="text-ink-soft">Nội dung</dt><dd className="font-semibold">{order.code}</dd>
           </dl>

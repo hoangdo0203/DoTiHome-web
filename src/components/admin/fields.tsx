@@ -75,12 +75,16 @@ export function ImagesField({
   defaultValue,
   errors,
   single = false,
+  fit = "cover",
+  help,
 }: {
   name?: string;
   label?: string;
   defaultValue: string;
   errors: Errors;
   single?: boolean;
+  fit?: "cover" | "contain";
+  help?: string;
 }) {
   const [value, setValue] = useState(defaultValue);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -113,7 +117,7 @@ export function ImagesField({
           aria-invalid={!!err} aria-describedby={`${name}-help`} />
       )}
       <p id={`${name}-help`} className="field-help">
-        {single ? "Đường dẫn ảnh." : "Mỗi dòng một ảnh, ảnh đầu tiên là ảnh đại diện."} Dùng nút bên dưới để tải ảnh từ máy (tối đa 4 MB).
+        {help ? `${help} ` : ""}{single ? "Đường dẫn ảnh." : "Mỗi dòng một ảnh, ảnh đầu tiên là ảnh đại diện."} Dùng nút bên dưới để tải ảnh từ máy (tối đa 4 MB).
       </p>
       <FieldError id={`${name}-err`} errors={err} />
       <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -128,8 +132,8 @@ export function ImagesField({
       {urls.length > 0 && (
         <ul className="mt-4 flex flex-wrap gap-3" aria-label="Xem trước ảnh">
           {urls.map((u, i) => (
-            <li key={u + i} className="relative size-24 overflow-hidden rounded-[4px] bg-plaster">
-              {previewable(u) && <Image src={u} alt="" fill sizes="96px" className="object-cover" unoptimized={u.startsWith("/uploads/")} />}
+            <li key={u + i} className={`relative overflow-hidden rounded-[4px] ${fit === "contain" ? "h-24 w-48 border border-line bg-paper" : "size-24 bg-plaster"}`}>
+              {previewable(u) && <Image src={u} alt="" fill sizes="192px" className={fit === "contain" ? "object-contain p-2" : "object-cover"} unoptimized={u.startsWith("/uploads/")} />}
               {i === 0 && !single && <span className="absolute bottom-1 left-1 rounded bg-ink/80 px-1.5 text-[11px] text-paper">Đại diện</span>}
             </li>
           ))}

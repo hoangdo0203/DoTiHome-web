@@ -6,11 +6,12 @@ import { useEffect, useState } from "react";
 import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { Logo } from "./logo";
 import { useCart } from "./cart-provider";
-import { nav, site } from "@/lib/site";
+import { nav } from "@/lib/site";
+import { phoneHref } from "@/lib/phone";
 
 type HeaderUser = { name: string; role: "customer" | "admin" } | null;
 
-export function Header({ user }: { user: HeaderUser }) {
+export function Header({ user, logo, phone }: { user: HeaderUser; logo: string | null; phone: string }) {
   const pathname = usePathname();
   const { count, ready } = useCart();
   const [open, setOpen] = useState(false);
@@ -37,7 +38,7 @@ export function Header({ user }: { user: HeaderUser }) {
       </a>
       <div className="container-page flex h-[72px] items-center gap-6">
         <Link href="/" aria-label="DoTiHome, về trang chủ" className="shrink-0">
-          <Logo />
+          <Logo src={logo} />
         </Link>
 
         <nav aria-label="Điều hướng chính" className="hidden flex-1 lg:block">
@@ -124,8 +125,8 @@ export function Header({ user }: { user: HeaderUser }) {
               <Link href={user ? "/tai-khoan" : "/dang-nhap"} className="btn btn-outline">
                 {user ? "Tài khoản của tôi" : "Đăng nhập / Đăng ký"}
               </Link>
-              <a href={site.phoneHref} className="btn btn-primary">
-                Gọi {site.phone}
+              <a href={phoneHref(phone)} className="btn btn-primary">
+                Gọi {phone}
               </a>
             </div>
           </nav>

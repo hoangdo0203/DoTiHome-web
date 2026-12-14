@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "./logo";
-import { site } from "@/lib/site";
+import { getSettings, phoneHref } from "@/lib/settings";
 import { services } from "@/lib/services";
 
-export function Footer() {
+export async function Footer() {
+  const site = await getSettings();
   return (
     <footer className="mt-24 bg-ink text-paper/85">
       <div className="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
-          <Logo onDark />
+          <Logo onDark src={site.logoDark ?? site.logo} />
           <p className="mt-4 max-w-sm text-[0.95rem] leading-relaxed text-paper/70">{site.description}</p>
         </div>
 
@@ -44,7 +45,7 @@ export function Footer() {
             <li className="flex gap-3"><Clock className="mt-0.5 size-5 shrink-0 text-oak" aria-hidden />{site.hours}</li>
             <li className="flex gap-3">
               <Phone className="mt-0.5 size-5 shrink-0 text-oak" aria-hidden />
-              <a className="hover:text-oak" href={site.phoneHref}>{site.phone}</a>
+              <a className="hover:text-oak" href={phoneHref(site.phone)}>{site.phone}</a>
             </li>
             <li className="flex gap-3">
               <Mail className="mt-0.5 size-5 shrink-0 text-oak" aria-hidden />
