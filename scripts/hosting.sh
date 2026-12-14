@@ -28,7 +28,7 @@ running() { curl -s -o /dev/null --max-time 10 "http://127.0.0.1:$PORT/robots.tx
 
 start() {
   if running; then echo "Website đang chạy ở cổng $PORT"; return 0; fi
-  [ -f "$APP_DIR/.next/BUILD_ID" ] || { echo "Chưa build. Chạy: npm run build"; exit 1; }
+  [ -f "$APP_DIR/.next/BUILD_ID" ] || { echo "Chưa build. Chạy: npm run build:webpack"; exit 1; }
   cd "$APP_DIR" || exit 1
   [ -f "$LOG" ] && [ "$(wc -c <"$LOG")" -gt 5000000 ] && mv "$LOG" "$LOG.1"
   NODE_ENV=production HOST=127.0.0.1 PORT="$PORT" nohup node server.js >>"$LOG" 2>&1 &
@@ -56,6 +56,6 @@ case "${1:-}" in
   ensure) running || start >>"$LOG" 2>&1 ;;
   deploy)
     cd "$APP_DIR" || exit 1
-    git pull --ff-only && npm install --include=dev --no-audit --no-fund && npm run build && stop && npm run db:setup && start ;;
+    git pull --ff-only && npm install --include=dev --no-audit --no-fund && npm run build:webpack && stop && npm run db:setup && start ;;
   *) sed -n 2,10p "$0" ;;
 esac

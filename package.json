@@ -9,7 +9,8 @@
     "start": "node server.js",
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",
-    "db:setup": "tsx scripts/db-setup.ts"
+    "db:setup": "tsx scripts/db-setup.ts",
+    "build:webpack": "next build --webpack"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
@@ -25,7 +26,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",

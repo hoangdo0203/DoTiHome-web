@@ -16,14 +16,6 @@ const nextConfig: NextConfig = {
     ],
     qualities: [70, 80],
   },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
 };
 
 export default nextConfig;
