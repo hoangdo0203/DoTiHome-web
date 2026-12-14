@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "./logo";
-import { getSettings, phoneHref } from "@/lib/settings";
+import { getSettings, phoneHref, socialLinks } from "@/lib/settings";
+import { SocialLinks } from "./social-links";
 import { services } from "@/lib/services";
 
 export async function Footer() {
@@ -52,6 +53,7 @@ export async function Footer() {
               <a className="hover:text-oak" href={`mailto:${site.email}`}>{site.email}</a>
             </li>
           </ul>
+          <SocialLinks links={socialLinks(site)} className="mt-6 text-paper" />
         </div>
       </div>
       <div className="border-t border-paper/15">

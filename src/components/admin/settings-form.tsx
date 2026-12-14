@@ -43,6 +43,12 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
           help="Hiện ở chân trang và khi chia sẻ website lên mạng xã hội." />
       </Section>
 
+      <Section title="Mạng xã hội" description="Hiện thành biểu tượng ở chân trang và menu trên điện thoại. Để trống thì không hiện.">
+        <TextField name="facebook" label="Facebook" type="url" defaultValue={val("facebook")} errors={e} help="Link trang Facebook, ví dụ https://www.facebook.com/dotihome" />
+        <TextField name="tiktok" label="TikTok" type="url" defaultValue={val("tiktok")} errors={e} help="Link kênh TikTok, ví dụ https://www.tiktok.com/@dotihome" />
+        <TextField name="zalo" label="Zalo" defaultValue={val("zalo")} errors={e} help="Số điện thoại dùng Zalo (ví dụ 0912 345 678) hoặc link https://zalo.me/…" />
+      </Section>
+
       <Section title="Chuyển khoản" description="Hiện cho khách chọn thanh toán chuyển khoản sau khi đặt hàng.">
         <TextField name="bankName" label="Ngân hàng" required defaultValue={val("bankName")} errors={e} help="Ví dụ: Vietcombank, chi nhánh Hà Nội" />
         <TextField name="bankAccount" label="Số tài khoản" required defaultValue={val("bankAccount")} errors={e} />

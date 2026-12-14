@@ -1,4 +1,5 @@
 import { cache } from "react";
+import type { SocialLink } from "@/components/social-links";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 
@@ -15,6 +16,10 @@ export type SiteSettings = {
   bankName: string;
   bankAccount: string;
   bankHolder: string;
+  /** Mạng xã hội; để trống thì không hiện biểu tượng. */
+  facebook: string | null;
+  tiktok: string | null;
+  zalo: string | null;
 };
 
 export const SETTINGS_KEY = "site";
@@ -33,6 +38,9 @@ export const defaultSettings: SiteSettings = {
   bankName: "Ngân hàng Mẫu (thay bằng ngân hàng thật)",
   bankAccount: "0000 0000 0000",
   bankHolder: "CONG TY TNHH DOTIHOME",
+  facebook: null,
+  tiktok: null,
+  zalo: null,
 };
 
 /** Đọc cài đặt một lần cho mỗi request; lỗi database thì dùng giá trị mặc định để website vẫn hiển thị. */
@@ -53,3 +61,15 @@ export const getSettings = cache(async (): Promise<SiteSettings> => {
 });
 
 export { phoneHref } from "./phone";
+
+/** Đường dẫn Zalo: nhận số điện thoại hoặc link zalo.me. */
+export const zaloHref = (zalo: string) => (/^https?:\/\//.test(zalo) ? zalo : `https://zalo.me/${zalo.replace(/\D/g, "")}`);
+
+
+export function socialLinks(s: Pick<SiteSettings, "facebook" | "tiktok" | "zalo">): SocialLink[] {
+  const out: SocialLink[] = [];
+  if (s.facebook) out.push({ kind: "facebook", label: "Facebook", href: s.facebook });
+  if (s.tiktok) out.push({ kind: "tiktok", label: "TikTok", href: s.tiktok });
+  if (s.zalo) out.push({ kind: "zalo", label: "Zalo", href: zaloHref(s.zalo) });
+  return out;
+}

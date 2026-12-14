@@ -301,6 +301,18 @@ const settingsSchema = z.object({
   bankName: required("tên ngân hàng"),
   bankAccount: required("số tài khoản"),
   bankHolder: required("tên chủ tài khoản"),
+  facebook: z.union([
+    z.literal("").transform(() => null),
+    z.string().regex(/^https:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.com)\/\S+$/i, "Dán link trang Facebook, ví dụ https://www.facebook.com/dotihome"),
+  ]),
+  tiktok: z.union([
+    z.literal("").transform(() => null),
+    z.string().regex(/^https:\/\/(www\.)?tiktok\.com\/@[\w.-]+\/?$/i, "Dán link kênh TikTok, ví dụ https://www.tiktok.com/@dotihome"),
+  ]),
+  zalo: z.union([
+    z.literal("").transform(() => null),
+    z.string().regex(/^(\+?[\d .-]{8,20}|https:\/\/zalo\.me\/\S+)$/i, "Nhập số điện thoại Zalo hoặc link https://zalo.me/…"),
+  ]),
 });
 
 export async function saveSettings(_prev: FormState, formData: FormData): Promise<FormState> {
