@@ -1,19 +1,27 @@
-export function LogoMark({ className = "size-8" }: { className?: string }) {
-  // Hình vòm cửa: khung gỗ óc chó, lõi gỗ sồi
+import Image from "next/image";
+
+/** Biểu tượng DOTI HOME: vòng tròn cam và hình khối chữ D, T (file gốc: public/brand). */
+export function LogoMark({ className = "size-9" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <path d="M4 30V14C4 7.4 9.4 2 16 2s12 5.4 12 12v16H4Z" fill="#5B3B26" />
-      <path d="M10 30V15.5C10 12 12.7 9 16 9s6 3 6 6.5V30H10Z" fill="#C9A57B" />
-      <path d="M16 9v21" stroke="#5B3B26" strokeWidth="1.2" opacity=".35" />
+    <Image src="/brand/dotihome-mark.svg" alt="" width={36} height={36} unoptimized priority className={`shrink-0 ${className}`} />
+  );
+}
+
+/** Chữ DOTI HOME vẽ lại từ logo gốc; lấy màu theo chữ xung quanh (currentColor). */
+export function Wordmark({ className = "h-[15px] w-auto" }: { className?: string }) {
+  return (
+    <svg viewBox="250 1370 1433 136" className={className} fill="currentColor" aria-hidden>
+      <path fillRule="evenodd" d="M250 1370H385Q424 1370 424 1405V1471Q424 1506 385 1506H250Z M289 1404V1473H380Q388 1473 388 1465V1412Q388 1404 380 1404Z M475 1370H577Q613 1370 613 1406V1470Q613 1506 577 1506H475Q439 1506 439 1470V1406Q439 1370 475 1370Z M485 1404H569Q577 1404 577 1412V1465Q577 1473 569 1473H485Q477 1473 477 1465V1412Q477 1404 485 1404Z M627 1370H783V1402H727V1506H686V1402H627Z M798 1370H838V1506H798Z M940 1370H981V1419H1071V1370H1112V1506H1071V1456H981V1506H940Z M1163 1370H1265Q1301 1370 1301 1406V1470Q1301 1506 1265 1506H1163Q1127 1506 1127 1470V1406Q1127 1370 1163 1370Z M1173 1404H1257Q1265 1404 1265 1412V1465Q1265 1473 1257 1473H1173Q1165 1473 1165 1465V1412Q1165 1404 1173 1404Z M1317 1370H1382L1419 1450L1456 1370H1521V1506H1482V1410L1433 1506H1405L1355 1410V1506H1317Z M1536 1370H1683V1402H1576V1424H1675V1452H1576V1475H1683V1506H1536Z" />
     </svg>
   );
 }
 
-export function Logo() {
+export function Logo({ onDark = false }: { onDark?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2.5">
+    <span className={`inline-flex items-center gap-2.5 ${onDark ? "text-paper" : "text-[#373536]"}`}>
       <LogoMark />
-      <span className="font-display text-[1.45rem] font-semibold tracking-tight text-ink">DoTiHome</span>
+      <Wordmark />
+      <span className="sr-only">DOTI HOME</span>
     </span>
   );
 }

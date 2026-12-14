@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import { LogoMark } from "./logo";
+import { Logo } from "./logo";
 import { site } from "@/lib/site";
 import { services } from "@/lib/services";
 
@@ -9,10 +9,7 @@ export function Footer() {
     <footer className="mt-24 bg-ink text-paper/85">
       <div className="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
-          <div className="flex items-center gap-2.5">
-            <LogoMark />
-            <span className="font-display text-2xl font-semibold text-paper">DoTiHome</span>
-          </div>
+          <Logo onDark />
           <p className="mt-4 max-w-sm text-[0.95rem] leading-relaxed text-paper/70">{site.description}</p>
         </div>
 

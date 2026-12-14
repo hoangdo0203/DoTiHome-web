@@ -14,7 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <aside className="border-b border-line bg-ink text-paper lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:border-b-0">
         <div className="flex items-center justify-between gap-3 px-5 py-4 lg:py-6">
           <Link href="/admin" className="flex items-center gap-2.5">
-            <LogoMark className="size-7" />
+            <LogoMark className="size-8" />
             <span className="font-display text-xl font-semibold">Quản trị</span>
           </Link>
           <Link href="/" className="text-sm text-paper/70 underline underline-offset-4 hover:text-paper lg:hidden">Xem website</Link>
