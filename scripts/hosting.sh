@@ -31,7 +31,7 @@ start() {
   [ -f "$APP_DIR/.next/BUILD_ID" ] || { echo "Chưa build. Chạy: npm run build:webpack"; exit 1; }
   cd "$APP_DIR" || exit 1
   [ -f "$LOG" ] && [ "$(wc -c <"$LOG")" -gt 5000000 ] && mv "$LOG" "$LOG.1"
-  NODE_ENV=production HOST=127.0.0.1 PORT="$PORT" nohup node server.js >>"$LOG" 2>&1 &
+  RAYON_NUM_THREADS=2 UV_THREADPOOL_SIZE=4 VIPS_CONCURRENCY=2 NODE_ENV=production HOST=127.0.0.1 PORT="$PORT" nohup node server.js >>"$LOG" 2>&1 &
   echo $! >"$PIDFILE"
   for _ in $(seq 1 30); do
     sleep 1

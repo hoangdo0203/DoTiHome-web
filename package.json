@@ -10,7 +10,7 @@
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",
     "db:setup": "tsx scripts/db-setup.ts",
-    "build:webpack": "next build --webpack"
+    "build:webpack": "BUILD_CPUS=${BUILD_CPUS:-1} RAYON_NUM_THREADS=${RAYON_NUM_THREADS:-2} UV_THREADPOOL_SIZE=4 next build --webpack"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
