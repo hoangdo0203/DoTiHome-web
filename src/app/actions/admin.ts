@@ -1,0 +1,282 @@
+"use server";
+
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { randomBytes } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { db, schema } from "@/db";
+import type { BookingStatus, OrderStatus } from "@/db/schema";
+import { requireAdmin } from "@/lib/auth";
+import { slugify } from "@/lib/format";
+import type { FormState } from "@/lib/validation";
+
+/* ---------- tiện ích ---------- */
+
+const lines = (v: FormDataEntryValue | null) =>
+  String(v ?? "")
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+const optionalText = z
+  .string()
+  .trim()
+  .transform((v) => v || null);
+
+// Chỉ nhận ảnh từ các nguồn đã khai báo trong next.config.ts (images.remotePatterns).
+const imageUrl = z
+  .string()
+  .refine(
+    (v) =>
+      /^\/uploads\/[\w.-]+$/.test(v) ||
+      /^https:\/\/images\.unsplash\.com\/\S+$/.test(v) ||
+      /^https:\/\/[\w-]+\.public\.blob\.vercel-storage\.com\/\S+$/.test(v),
+    "Ảnh phải được tải lên từ nút Tải ảnh, hoặc là link images.unsplash.com",
+  );
+
+const money = z.coerce.number({ error: "Nhập số tiền" }).int().min(0, "Không được âm");
+
+function values(formData: FormData) {
+  const out: Record<string, string> = {};
+  formData.forEach((v, k) => {
+    if (typeof v === "string" && !k.startsWith("$")) out[k] = v;
+  });
+  return out;
+}
+
+function invalid(formData: FormData, error: z.ZodError): FormState {
+  return { ok: false, message: "Vui lòng kiểm tra lại các trường được đánh dấu.", errors: z.flattenError(error).fieldErrors, values: values(formData) };
+}
+
+function isUniqueViolation(err: unknown) {
+  const e = err as { code?: string; cause?: { code?: string } };
+  return e?.code === "23505" || e?.cause?.code === "23505";
+}
+
+/* ---------- sản phẩm ---------- */
+
+const productSchema = z
+  .object({
+    name: z.string().trim().min(2, "Nhập tên sản phẩm"),
+    slug: z.string().trim(),
+    categoryId: z.coerce.number().int().positive().nullable(),
+    price: money.refine((v) => v > 0, "Giá phải lớn hơn 0"),
+    salePrice: z.union([z.literal("").transform(() => null), money]).nullable(),
+    stock: z.coerce.number().int().min(0, "Không được âm"),
+    shortDesc: optionalText,
+    description: optionalText,
+    material: optionalText,
+    dimensions: optionalText,
+    color: optionalText,
+    warranty: optionalText,
+    images: z.array(imageUrl).min(1, "Cần ít nhất một ảnh"),
+    featured: z.boolean(),
+    active: z.boolean(),
+  })
+  .refine((d) => d.salePrice === null || d.salePrice < d.price, { path: ["salePrice"], message: "Giá khuyến mãi phải thấp hơn giá gốc" });
+
+export async function saveProduct(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = Number(formData.get("id")) || null;
+  const parsed = productSchema.safeParse({
+    name: formData.get("name"),
+    slug: formData.get("slug") ?? "",
+    categoryId: formData.get("categoryId") ? formData.get("categoryId") : null,
+    price: formData.get("price"),
+    salePrice: formData.get("salePrice") ?? "",
+    stock: formData.get("stock"),
+    shortDesc: formData.get("shortDesc") ?? "",
+    description: formData.get("description") ?? "",
+    material: formData.get("material") ?? "",
+    dimensions: formData.get("dimensions") ?? "",
+    color: formData.get("color") ?? "",
+    warranty: formData.get("warranty") ?? "",
+    images: lines(formData.get("images")),
+    featured: formData.get("featured") === "on",
+    active: formData.get("active") === "on",
+  });
+  if (!parsed.success) return invalid(formData, parsed.error);
+  const data = { ...parsed.data, slug: slugify(parsed.data.slug || parsed.data.name) };
+  try {
+    if (id) await db.update(schema.products).set(data).where(eq(schema.products.id, id));
+    else await db.insert(schema.products).values(data);
+  } catch (err) {
+    if (isUniqueViolation(err)) return { ok: false, errors: { slug: ["Đường dẫn này đã được dùng"] }, values: values(formData) };
+    throw err;
+  }
+  revalidatePath("/", "layout");
+  redirect("/admin/san-pham?da-luu=1");
+}
+
+export async function deleteProduct(formData: FormData) {
+  await requireAdmin();
+  const id = Number(formData.get("id"));
+  if (id) await db.delete(schema.products).where(eq(schema.products.id, id));
+  revalidatePath("/", "layout");
+  redirect("/admin/san-pham");
+}
+
+/* ---------- dự án ---------- */
+
+const projectSchema = z.object({
+  title: z.string().trim().min(2, "Nhập tên dự án"),
+  slug: z.string().trim(),
+  location: optionalText,
+  area: z.union([z.literal("").transform(() => null), z.coerce.number().int().positive()]),
+  style: optionalText,
+  scope: optionalText,
+  year: z.union([z.literal("").transform(() => null), z.coerce.number().int().min(1990).max(2100)]),
+  summary: optionalText,
+  body: optionalText,
+  images: z.array(imageUrl).min(1, "Cần ít nhất một ảnh"),
+  featured: z.boolean(),
+});
+
+export async function saveProject(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = Number(formData.get("id")) || null;
+  const parsed = projectSchema.safeParse({
+    ...Object.fromEntries(["title", "slug", "location", "area", "style", "scope", "year", "summary", "body"].map((k) => [k, formData.get(k) ?? ""])),
+    images: lines(formData.get("images")),
+    featured: formData.get("featured") === "on",
+  });
+  if (!parsed.success) return invalid(formData, parsed.error);
+  const data = { ...parsed.data, slug: slugify(parsed.data.slug || parsed.data.title), cover: parsed.data.images[0] };
+  try {
+    if (id) await db.update(schema.projects).set(data).where(eq(schema.projects.id, id));
+    else await db.insert(schema.projects).values(data);
+  } catch (err) {
+    if (isUniqueViolation(err)) return { ok: false, errors: { slug: ["Đường dẫn này đã được dùng"] }, values: values(formData) };
+    throw err;
+  }
+  revalidatePath("/", "layout");
+  redirect("/admin/du-an?da-luu=1");
+}
+
+export async function deleteProject(formData: FormData) {
+  await requireAdmin();
+  const id = Number(formData.get("id"));
+  if (id) await db.delete(schema.projects).where(eq(schema.projects.id, id));
+  revalidatePath("/", "layout");
+  redirect("/admin/du-an");
+}
+
+/* ---------- bài viết ---------- */
+
+const postSchema = z.object({
+  title: z.string().trim().min(5, "Nhập tiêu đề"),
+  slug: z.string().trim(),
+  topic: optionalText,
+  excerpt: optionalText,
+  body: z.string().trim().min(20, "Nội dung quá ngắn"),
+  cover: z.union([z.literal("").transform(() => null), imageUrl]),
+  readMinutes: z.coerce.number().int().min(1).max(60),
+  published: z.boolean(),
+});
+
+export async function savePost(_prev: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = Number(formData.get("id")) || null;
+  const parsed = postSchema.safeParse({
+    ...Object.fromEntries(["title", "slug", "topic", "excerpt", "body", "cover", "readMinutes"].map((k) => [k, formData.get(k) ?? ""])),
+    published: formData.get("published") === "on",
+  });
+  if (!parsed.success) return invalid(formData, parsed.error);
+  const data = { ...parsed.data, slug: slugify(parsed.data.slug || parsed.data.title) };
+  try {
+    if (id) await db.update(schema.posts).set(data).where(eq(schema.posts.id, id));
+    else await db.insert(schema.posts).values(data);
+  } catch (err) {
+    if (isUniqueViolation(err)) return { ok: false, errors: { slug: ["Đường dẫn này đã được dùng"] }, values: values(formData) };
+    throw err;
+  }
+  revalidatePath("/", "layout");
+  redirect("/admin/bai-viet?da-luu=1");
+}
+
+export async function deletePost(formData: FormData) {
+  await requireAdmin();
+  const id = Number(formData.get("id"));
+  if (id) await db.delete(schema.posts).where(eq(schema.posts.id, id));
+  revalidatePath("/", "layout");
+  redirect("/admin/bai-viet");
+}
+
+/* ---------- đơn hàng & lịch hẹn ---------- */
+
+const orderStatuses: OrderStatus[] = ["pending", "confirmed", "shipping", "completed", "cancelled"];
+const bookingStatuses: BookingStatus[] = ["new", "contacted", "scheduled", "done", "cancelled"];
+
+export async function updateOrderStatus(formData: FormData) {
+  await requireAdmin();
+  const id = Number(formData.get("id"));
+  const status = String(formData.get("status")) as OrderStatus;
+  if (!id || !orderStatuses.includes(status)) return;
+
+  await db.transaction(async (tx) => {
+    const [order] = await tx.select().from(schema.orders).where(eq(schema.orders.id, id));
+    if (!order || order.status === status) return;
+    // Hủy đơn thì trả hàng về kho; mở lại đơn đã hủy thì trừ kho lại.
+    if (status === "cancelled" || order.status === "cancelled") {
+      const sign = status === "cancelled" ? 1 : -1;
+      const items = await tx.select().from(schema.orderItems).where(eq(schema.orderItems.orderId, id));
+      for (const it of items) {
+        if (!it.productId) continue;
+        const [p] = await tx.select({ stock: schema.products.stock }).from(schema.products).where(eq(schema.products.id, it.productId));
+        if (p) {
+          await tx
+            .update(schema.products)
+            .set({ stock: Math.max(0, p.stock + sign * it.quantity) })
+            .where(eq(schema.products.id, it.productId));
+        }
+      }
+    }
+    await tx.update(schema.orders).set({ status }).where(eq(schema.orders.id, id));
+  });
+  revalidatePath("/admin", "layout");
+}
+
+export async function updateBookingStatus(formData: FormData) {
+  await requireAdmin();
+  const id = Number(formData.get("id"));
+  const status = String(formData.get("status")) as BookingStatus;
+  if (!id || !bookingStatuses.includes(status)) return;
+  await db.update(schema.bookings).set({ status }).where(eq(schema.bookings.id, id));
+  revalidatePath("/admin", "layout");
+}
+
+/* ---------- tải ảnh ---------- */
+
+const MAX_UPLOAD = 4 * 1024 * 1024;
+const ALLOWED = new Map([
+  ["image/jpeg", "jpg"],
+  ["image/png", "png"],
+  ["image/webp", "webp"],
+  ["image/avif", "avif"],
+]);
+
+export async function uploadImage(formData: FormData): Promise<{ url?: string; error?: string }> {
+  await requireAdmin();
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Chưa chọn ảnh" };
+  const ext = ALLOWED.get(file.type);
+  if (!ext) return { error: "Chỉ nhận ảnh JPG, PNG, WebP hoặc AVIF" };
+  if (file.size > MAX_UPLOAD) return { error: "Ảnh lớn hơn 4 MB. Hãy nén ảnh trước khi tải lên." };
+
+  const name = `${Date.now()}-${randomBytes(4).toString("hex")}.${ext}`;
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const { put } = await import("@vercel/blob");
+    const blob = await put(`dotihome/${name}`, file, { access: "public", contentType: file.type });
+    return { url: blob.url };
+  }
+  if (process.env.VERCEL) {
+    return { error: "Chưa bật Vercel Blob nên chưa tải ảnh lên được. Hãy dán đường dẫn ảnh, hoặc bật Blob trong Vercel." };
+  }
+  const dir = path.join(process.cwd(), "public", "uploads");
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, name), Buffer.from(await file.arrayBuffer()));
+  return { url: `/uploads/${name}` };
+}
