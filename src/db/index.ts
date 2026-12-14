@@ -32,7 +32,21 @@ function createDb(): DB {
 
 const globalForDb = globalThis as unknown as { __dotihomeDb?: DB };
 
-export const db: DB = globalForDb.__dotihomeDb ?? createDb();
-globalForDb.__dotihomeDb = db;
+function getDb(): DB {
+  globalForDb.__dotihomeDb ??= createDb();
+  return globalForDb.__dotihomeDb;
+}
+
+/**
+ * Chỉ mở database khi có truy vấn đầu tiên. Nhờ vậy `next build` không mở PGlite
+ * (PGlite chỉ cho một tiến trình dùng một thư mục dữ liệu tại một thời điểm).
+ */
+export const db = new Proxy({} as DB, {
+  get(_target, prop) {
+    const real = getDb();
+    const value = Reflect.get(real, prop, real);
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+});
 
 export { schema };
