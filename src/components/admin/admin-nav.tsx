@@ -19,7 +19,7 @@ const items = [
 export function AdminNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Quản trị" className="overflow-x-auto px-3 pb-3 lg:pb-0">
+    <nav aria-label="Quản trị" className="relative overflow-x-auto px-3 pb-3 lg:pb-0">
       <ul className="flex gap-1 lg:flex-col">
         {items.map(({ href, label, icon: Icon, exact }) => {
           const active = exact ? pathname === href : pathname.startsWith(href);

@@ -36,8 +36,8 @@ export function Header({ user, logo, phone }: { user: HeaderUser; logo: string |
       >
         Bỏ qua đến nội dung chính
       </a>
-      <div className="container-page flex h-[72px] items-center gap-6">
-        <Link href="/" aria-label="DoTiHome, về trang chủ" className="shrink-0">
+      <div className="container-page flex h-[72px] items-center gap-3 sm:gap-6">
+        <Link href="/" aria-label="DoTiHome, về trang chủ" className="min-w-0 shrink">
           <Logo src={logo} />
         </Link>
 
@@ -57,7 +57,7 @@ export function Header({ user, logo, phone }: { user: HeaderUser; logo: string |
           </ul>
         </nav>
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center sm:gap-1">
           <Link
             href="/dat-lich"
             className="btn btn-primary btn-sm mr-2 hidden md:inline-flex"
@@ -66,7 +66,7 @@ export function Header({ user, logo, phone }: { user: HeaderUser; logo: string |
           </Link>
           <Link
             href="/san-pham"
-            className="grid size-11 place-items-center rounded-full hover:bg-plaster"
+            className="hidden size-11 place-items-center rounded-full hover:bg-plaster min-[360px]:grid"
             aria-label="Tìm sản phẩm"
           >
             <Search className="size-5" aria-hidden />

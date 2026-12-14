@@ -18,7 +18,7 @@ export function Panel({ children, className = "" }: { children: React.ReactNode;
 
 export function Table({ head, children, empty }: { head: string[]; children: React.ReactNode; empty?: string | false }) {
   return (
-    <div className="overflow-x-auto rounded-[6px] border border-line bg-white">
+    <div className="relative overflow-x-auto rounded-[6px] border border-line bg-white">
       <table className="w-full min-w-[640px] text-left text-[0.92rem]">
         <thead className="border-b border-line bg-paper text-ink-soft">
           <tr>
