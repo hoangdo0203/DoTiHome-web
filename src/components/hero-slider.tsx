@@ -13,7 +13,7 @@ const AUTOPLAY_MS = 6000;
 /**
  * Banner trượt toàn chiều ngang ở đầu trang chủ.
  * Mỗi mục trong "materials" (sửa ở /admin/trang-chu) là một slide:
- * tên → nhãn khung nhỏ, tiêu đề lớn dùng chung, mô tả ngắn → dòng phụ, ảnh → nền.
+ * tên → nhãn khung nhỏ, mô tả ngắn → dòng chữ bên dưới, ảnh → nền.
  */
 export function HeroSlider({ content }: { content: HeroContent }) {
   const slides = content.materials;
@@ -50,6 +50,8 @@ export function HeroSlider({ content }: { content: HeroContent }) {
         touchX.current = null;
       }}
     >
+      {/* Tiêu đề trang chỉ dành cho Google và trình đọc màn hình, không hiện trên banner */}
+      <h1 className="sr-only">{content.heroTitle}</h1>
       <div className="relative h-[460px] sm:h-[540px] lg:h-[clamp(560px,40vw,680px)]">
         {slides.map((s, i) => {
           const current = i === active;
@@ -85,17 +87,8 @@ export function HeroSlider({ content }: { content: HeroContent }) {
                   <p className="inline-block border-2 border-[#e6cfb3] bg-white/70 px-5 py-1.5 font-sans text-xl font-bold uppercase tracking-wide text-walnut shadow-[0_2px_10px_rgb(91_59_38/0.12)] sm:text-3xl">
                     {s.name}
                   </p>
-                  {/* Một h1 duy nhất cho trang; slide khác dùng thẻ p để không lặp tiêu đề */}
-                  {(() => {
-                    const Tag = i === 0 ? "h1" : "p";
-                    return (
-                      <Tag className="hero-gradient-text mt-5 font-sans text-[2.1rem] font-extrabold leading-[1.15] sm:text-5xl lg:text-[3.6rem]">
-                        {content.heroTitle}
-                      </Tag>
-                    );
-                  })()}
                   {s.note && (
-                    <p className="mt-5 max-w-[34rem] text-base font-semibold text-[#b5713a] sm:text-xl">{s.note}</p>
+                    <p className="mt-6 max-w-[34rem] text-lg font-semibold text-[#b5713a] sm:text-2xl">{s.note}</p>
                   )}
                   <Link
                     href={`/san-pham?q=${encodeURIComponent(s.query)}`}

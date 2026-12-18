@@ -161,7 +161,7 @@ function MaterialsEditor({ initial, errors }: { initial: Material[]; errors?: st
                   <input id={`m${i}-query`} value={m.query} onChange={(e) => update(i, { query: e.target.value })} placeholder={m.name} className="field" />
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor={`m${i}-note`} className="field-label">Mô tả ngắn (dưới tiêu đề)</label>
+                  <label htmlFor={`m${i}-note`} className="field-label">Mô tả ngắn (dưới khung tên)</label>
                   <textarea id={`m${i}-note`} rows={2} value={m.note} onChange={(e) => update(i, { note: e.target.value })} className="field" />
                 </div>
                 <div>
@@ -232,7 +232,7 @@ export function HomeForm({ saved }: { saved: Partial<HomeContent> }) {
 
       <Section title="Phần đầu trang (hero)" description="Banner trượt toàn chiều ngang ở đầu trang chủ, tự chuyển sau 6 giây.">
         <div className="grid gap-5 sm:grid-cols-[2fr_1fr]">
-          {t("heroTitle", "Tiêu đề lớn trên banner")}
+          {t("heroTitle", "Tiêu đề trang (ẩn, chỉ dùng cho Google)")}
           {t("heroPrimaryLabel", "Chữ trên nút của banner")}
         </div>
         {/* Giữ các ô cũ (ẩn) để lưu lại không làm mất nội dung đã có */}
@@ -241,7 +241,7 @@ export function HomeForm({ saved }: { saved: Partial<HomeContent> }) {
         <input type="hidden" name="heroSecondaryLabel" value={text("heroSecondaryLabel")} />
         <div>
           <h3 className="font-sans font-semibold">Các slide của banner</h3>
-          <p className="mb-4 mt-1 text-[0.95rem] text-ink-soft">Mỗi mục là một slide: Tên hiện trong khung nhỏ trên tiêu đề, Mô tả ngắn là dòng chữ dưới tiêu đề, nút dẫn tới sản phẩm theo từ khóa.</p>
+          <p className="mb-4 mt-1 text-[0.95rem] text-ink-soft">Mỗi mục là một slide: Tên hiện trong khung nhỏ, Mô tả ngắn là dòng chữ ngay bên dưới, nút dẫn tới sản phẩm theo từ khóa.</p>
           <MaterialsEditor initial={materials} errors={e.materials} />
         </div>
       </Section>
