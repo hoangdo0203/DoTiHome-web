@@ -77,7 +77,7 @@ export const defaultHome: HomeContent = {
   heroIntro:
     "DoTiHome bán đồ gỗ làm tại xưởng riêng và nhận thiết kế, thi công trọn gói cho căn hộ, nhà phố. Chọn một chất liệu để xem nó trông thế nào trong một căn phòng thật.",
   heroMaterialsLabel: "Chất liệu",
-  heroPrimaryLabel: "Xem sản phẩm",
+  heroPrimaryLabel: "Xem chi tiết",
   heroSecondaryLabel: "Đặt lịch tư vấn miễn phí",
   materials: [
     {
