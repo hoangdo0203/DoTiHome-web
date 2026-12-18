@@ -76,7 +76,7 @@ export function HeroSlider({ content }: { content: HeroContent }) {
               />
               {/* Lớp sáng ấm bên trái để chữ dễ đọc, giống ánh nắng hắt vào phòng */}
               <div
-                className="absolute inset-0 bg-gradient-to-r from-[#fbf6ef] via-[#fbf6ef]/80 to-transparent sm:via-[#fbf6ef]/60 lg:to-40%"
+                className="absolute inset-0 bg-gradient-to-r from-[#fbf6ef] via-[#fbf6ef]/80 via-45% to-transparent to-100% sm:via-[#fbf6ef]/65 sm:via-30% sm:to-70% lg:via-25% lg:to-60%"
                 aria-hidden
               />
 
