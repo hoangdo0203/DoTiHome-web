@@ -93,11 +93,11 @@ function MaterialImage({ value, onChange, index }: { value: string; onChange: (v
   const previewable = /^\/uploads\/[\w.-]+$/.test(value) || /^https:\/\/(images\.unsplash\.com|[\w-]+\.public\.blob\.vercel-storage\.com)\//.test(value);
   return (
     <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
-      <div className="relative aspect-[5/4] overflow-hidden rounded-[4px] bg-plaster">
+      <div className="relative aspect-[3/1] overflow-hidden rounded-[4px] bg-plaster">
         {previewable && <Image src={value} alt="" fill sizes="160px" className="object-cover" unoptimized={value.startsWith("/uploads/")} />}
       </div>
       <div>
-        <label htmlFor={id} className="field-label">Ảnh căn phòng</label>
+        <label htmlFor={id} className="field-label">Ảnh nền slide</label>
         <input id={id} value={value} onChange={(e) => onChange(e.target.value)} className="field text-sm" />
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <input type="file" id={`${id}-file`} accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only"
@@ -108,7 +108,7 @@ function MaterialImage({ value, onChange, index }: { value: string; onChange: (v
           </label>
           {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         </div>
-        <p className="field-help">Ảnh ngang (khoảng 5:4), rộng từ 1600px, tối đa 4 MB.</p>
+        <p className="field-help">Ảnh ngang rộng (khoảng 3:1), từ 1920px, tối đa 4 MB. Để trống phần bên trái ảnh cho chữ.</p>
       </div>
     </div>
   );
@@ -137,7 +137,7 @@ function MaterialsEditor({ initial, errors }: { initial: Material[]; errors?: st
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="flex items-center gap-2.5 font-semibold">
                   <span className="size-7 rounded-full ring-1 ring-black/10" style={{ background: swatchCss(m.swatch) }} aria-hidden />
-                  {m.name || `Chất liệu ${i + 1}`}
+                  {m.name || `Slide ${i + 1}`}
                 </p>
                 <div className="flex gap-1">
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Đưa ${m.name || "chất liệu"} lên trước`}>
@@ -153,7 +153,7 @@ function MaterialsEditor({ initial, errors }: { initial: Material[]; errors?: st
               </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor={`m${i}-name`} className="field-label">Tên chất liệu</label>
+                  <label htmlFor={`m${i}-name`} className="field-label">Tên (khung nhỏ)</label>
                   <input id={`m${i}-name`} value={m.name} onChange={(e) => update(i, { name: e.target.value })} className="field" />
                 </div>
                 <div>
@@ -161,7 +161,7 @@ function MaterialsEditor({ initial, errors }: { initial: Material[]; errors?: st
                   <input id={`m${i}-query`} value={m.query} onChange={(e) => update(i, { query: e.target.value })} placeholder={m.name} className="field" />
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor={`m${i}-note`} className="field-label">Mô tả ngắn</label>
+                  <label htmlFor={`m${i}-note`} className="field-label">Mô tả ngắn (dưới tiêu đề)</label>
                   <textarea id={`m${i}-note`} rows={2} value={m.note} onChange={(e) => update(i, { note: e.target.value })} className="field" />
                 </div>
                 <div>
@@ -194,13 +194,13 @@ function MaterialsEditor({ initial, errors }: { initial: Material[]; errors?: st
       </ol>
       <div className="mt-4 flex flex-wrap gap-3">
         <button type="button" className="btn btn-outline btn-sm" onClick={add} disabled={items.length >= 8}>
-          <Plus className="size-4" aria-hidden /> Thêm chất liệu
+          <Plus className="size-4" aria-hidden /> Thêm slide
         </button>
         <button type="button" className="btn btn-outline btn-sm" onClick={() => setItems(defaultHome.materials)}>
-          <RotateCcw className="size-4" aria-hidden /> Khôi phục 4 chất liệu mặc định
+          <RotateCcw className="size-4" aria-hidden /> Khôi phục 4 slide mặc định
         </button>
       </div>
-      <p className="field-help">Cần ít nhất 2 chất liệu để hiện nút chọn. Xóa hết thì trang chủ dùng lại 4 chất liệu mặc định.</p>
+      <p className="field-help">Từ 2 slide trở lên thì banner có nút chuyển và tự trượt. Xóa hết thì trang chủ dùng lại 4 slide mặc định.</p>
     </div>
   );
 }
@@ -230,17 +230,18 @@ export function HomeForm({ saved }: { saved: Partial<HomeContent> }) {
       </p>
       <FormMessage state={state} />
 
-      <Section title="Phần đầu trang (hero)" description="Tiêu đề lớn, đoạn giới thiệu, 2 nút và ảnh đổi theo chất liệu.">
-        {t("heroTitle", "Tiêu đề lớn")}
-        {t("heroIntro", "Đoạn giới thiệu", true)}
-        <div className="grid gap-5 sm:grid-cols-3">
-          {t("heroMaterialsLabel", "Chữ trên nút chất liệu")}
-          {t("heroPrimaryLabel", "Nút chính (tới Sản phẩm)")}
-          {t("heroSecondaryLabel", "Nút phụ (tới Đặt lịch)")}
+      <Section title="Phần đầu trang (hero)" description="Banner trượt toàn chiều ngang ở đầu trang chủ, tự chuyển sau 6 giây.">
+        <div className="grid gap-5 sm:grid-cols-[2fr_1fr]">
+          {t("heroTitle", "Tiêu đề lớn trên banner")}
+          {t("heroPrimaryLabel", "Chữ trên nút của banner")}
         </div>
+        {/* Giữ các ô cũ (ẩn) để lưu lại không làm mất nội dung đã có */}
+        <input type="hidden" name="heroIntro" value={text("heroIntro")} />
+        <input type="hidden" name="heroMaterialsLabel" value={text("heroMaterialsLabel")} />
+        <input type="hidden" name="heroSecondaryLabel" value={text("heroSecondaryLabel")} />
         <div>
-          <h3 className="font-sans font-semibold">Chất liệu và ảnh</h3>
-          <p className="mb-4 mt-1 text-[0.95rem] text-ink-soft">Mỗi chất liệu là một nút; bấm vào sẽ đổi ảnh căn phòng bên phải.</p>
+          <h3 className="font-sans font-semibold">Các slide của banner</h3>
+          <p className="mb-4 mt-1 text-[0.95rem] text-ink-soft">Mỗi mục là một slide: Tên hiện trong khung nhỏ trên tiêu đề, Mô tả ngắn là dòng chữ dưới tiêu đề, nút dẫn tới sản phẩm theo từ khóa.</p>
           <MaterialsEditor initial={materials} errors={e.materials} />
         </div>
       </Section>

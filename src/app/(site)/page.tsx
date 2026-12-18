@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BadgeCheck, Hammer, Ruler, Truck } from "lucide-react";
 import { getHomeContent } from "@/lib/home-content";
-import { MaterialHero } from "@/components/material-hero";
+import { HeroSlider } from "@/components/hero-slider";
 import { ProductCard } from "@/components/product-card";
 import { SectionHeader } from "@/components/section-header";
 import { getCategories, getFeaturedProducts, getPosts, getProjects } from "@/lib/queries";
@@ -22,7 +22,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <MaterialHero content={home} />
+      <HeroSlider content={home} />
 
       {/* Danh mục */}
       {home.showCategories && (
