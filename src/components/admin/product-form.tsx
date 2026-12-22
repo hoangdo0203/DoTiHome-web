@@ -1,17 +1,28 @@
 "use client";
 
 import { useActionState } from "react";
-import type { Category, Product } from "@/db/schema";
+import type { Category, Product, ProductOptions } from "@/db/schema";
 import { saveProduct } from "@/app/actions/admin";
 import { FormMessage, SubmitButton } from "@/components/form-bits";
 import { initialFormState } from "@/lib/validation";
 import { CheckField, ImagesField, TextField } from "./fields";
+import { ProductOptionsEditor } from "./product-options";
+import { optionsOf } from "@/lib/variants";
 
 export function ProductForm({ product, categories }: { product?: Product; categories: Category[] }) {
   const [state, action] = useActionState(saveProduct, initialFormState);
   const e = state.errors ?? {};
   const v = state.values;
   const val = (k: keyof Product) => v?.[k] ?? (product?.[k] as string | number | null | undefined) ?? "";
+  const options = (() => {
+    if (v?.options) {
+      try {
+        const o = JSON.parse(v.options) as { colors: ProductOptions["colors"]; sizes: { label: string; price: string | null; salePrice: string | null }[] };
+        return { colors: o.colors, sizes: o.sizes.map((s) => ({ label: s.label, price: Number(s.price) || null, salePrice: Number(s.salePrice) || null })) };
+      } catch {}
+    }
+    return optionsOf(product ?? {});
+  })();
 
   return (
     <form action={action} noValidate className="grid gap-6 xl:grid-cols-[1fr_340px]">
@@ -24,10 +35,11 @@ export function ProductForm({ product, categories }: { product?: Product; catego
         <TextField name="description" label="Mô tả chi tiết" multiline rows={7} defaultValue={val("description")} errors={e} help="Cách nhau một dòng trống để xuống đoạn." />
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField name="material" label="Chất liệu" defaultValue={val("material")} errors={e} />
-          <TextField name="dimensions" label="Kích thước" defaultValue={val("dimensions")} errors={e} />
-          <TextField name="color" label="Màu sắc" defaultValue={val("color")} errors={e} />
+          <TextField name="dimensions" label="Kích thước" defaultValue={val("dimensions")} errors={e} help="Mô tả chung, hiện ở mục Thông số." />
+          <TextField name="color" label="Màu sắc" defaultValue={val("color")} errors={e} help="Mô tả chung, hiện ở mục Thông số." />
           <TextField name="warranty" label="Bảo hành" defaultValue={val("warranty")} errors={e} />
         </div>
+        <ProductOptionsEditor initial={options} errors={e.options} />
         <ImagesField defaultValue={v?.images ?? product?.images.join("\n") ?? ""} errors={e} />
       </div>
 

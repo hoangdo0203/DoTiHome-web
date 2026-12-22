@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Banknote, Truck } from "lucide-react";
 import { useCart } from "@/components/cart-provider";
+import { variantLabel } from "@/lib/variants";
 import { FieldError, FormMessage, SubmitButton } from "@/components/form-bits";
 import { placeOrder } from "@/app/actions/order";
 import { initialFormState } from "@/lib/validation";
@@ -34,7 +35,7 @@ export function CheckoutForm({ defaults }: { defaults: Defaults }) {
 
   return (
     <form action={action} noValidate className="mt-10 grid gap-10 lg:grid-cols-[1fr_400px]">
-      <input type="hidden" name="items" value={JSON.stringify(items.map((i) => ({ id: i.id, qty: i.qty })))} />
+      <input type="hidden" name="items" value={JSON.stringify(items.map((i) => ({ id: i.id, qty: i.qty, color: i.color, size: i.size })))} />
       <div className="space-y-10">
         <fieldset className="space-y-5">
           <legend className="font-display text-2xl">Người nhận</legend>
@@ -100,12 +101,13 @@ export function CheckoutForm({ defaults }: { defaults: Defaults }) {
         <h2 className="font-sans text-lg font-semibold">Đơn hàng ({items.reduce((s, i) => s + i.qty, 0)} sản phẩm)</h2>
         <ul className="mt-4 max-h-80 space-y-4 overflow-y-auto pr-1">
           {items.map((i) => (
-            <li key={i.id} className="flex gap-3">
+            <li key={i.key} className="flex gap-3">
               <div className="relative size-16 shrink-0 overflow-hidden rounded-[4px] bg-plaster">
                 {i.image && <Image src={i.image} alt="" fill sizes="64px" className="object-cover" />}
               </div>
               <div className="flex-1 text-sm">
                 <p className="font-medium">{i.name}</p>
+                {(i.color || i.size) && <p>{variantLabel(i.color, i.size)}</p>}
                 <p className="text-ink-soft">Số lượng {i.qty}</p>
               </div>
               <p className="text-sm font-semibold">{formatVnd(i.price * i.qty)}</p>

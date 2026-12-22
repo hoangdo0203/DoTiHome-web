@@ -51,7 +51,7 @@ export default async function OrderSuccessPage({ params }: { params: Promise<{ c
           <ul className="mt-3 divide-y divide-line border-y border-line">
             {items.map((i) => (
               <li key={i.id} className="flex justify-between gap-4 py-3 text-[0.95rem]">
-                <span>{i.name} × {i.quantity}</span>
+                <span>{i.name}{i.variant && ` (${i.variant})`} × {i.quantity}</span>
                 <span className="font-semibold">{formatVnd(i.price * i.quantity)}</span>
               </li>
             ))}

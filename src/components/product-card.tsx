@@ -4,9 +4,11 @@ import type { Product } from "@/db/schema";
 import { Price } from "./price";
 import { AddToCartButton } from "./add-to-cart";
 import { discountPercent } from "@/lib/format";
+import { lowestPricing } from "@/lib/variants";
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
-  const off = discountPercent(product.price, product.salePrice);
+  const pricing = lowestPricing(product);
+  const off = discountPercent(pricing.price, pricing.salePrice);
   return (
     <article className="group flex flex-col">
       <Link href={`/san-pham/${product.slug}`} className="relative block overflow-hidden rounded-[6px] bg-plaster">
@@ -40,8 +42,9 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           </Link>
         </h3>
         {product.material && <p className="line-clamp-1 text-sm text-ink-soft">{product.material}</p>}
-        <div className="mt-1">
-          <Price price={product.price} salePrice={product.salePrice} />
+        <div className="mt-1 flex items-baseline gap-1.5">
+          {pricing.varies && <span className="text-sm text-ink-soft">Từ</span>}
+          <Price price={pricing.price} salePrice={pricing.salePrice} />
         </div>
         <div className="mt-auto pt-3">
           <AddToCartButton product={product} compact />
