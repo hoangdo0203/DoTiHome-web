@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Check, X } from "lucide-react";
+import { cartKey } from "@/lib/variants";
 
 export type CartItem = {
+  /** Sản phẩm + màu + kích thước; cùng sản phẩm khác phân loại là hai dòng riêng */
+  key: string;
   id: number;
   slug: string;
   name: string;
@@ -12,6 +15,8 @@ export type CartItem = {
   image: string | null;
   qty: number;
   stock: number;
+  color?: string;
+  size?: string;
 };
 
 type CartContextValue = {
@@ -19,9 +24,9 @@ type CartContextValue = {
   ready: boolean;
   count: number;
   subtotal: number;
-  add: (item: Omit<CartItem, "qty">, qty?: number) => void;
-  setQty: (id: number, qty: number) => void;
-  remove: (id: number) => void;
+  add: (item: Omit<CartItem, "qty" | "key">, qty?: number) => void;
+  setQty: (key: string, qty: number) => void;
+  remove: (key: string) => void;
   clear: () => void;
 };
 
@@ -37,8 +42,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
+      // Giỏ lưu từ trước khi có phân loại thì chưa có "key"
       // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc giỏ hàng đã lưu sau khi hydrate
-      if (raw) setItems(JSON.parse(raw));
+      if (raw) setItems((JSON.parse(raw) as CartItem[]).map((i) => ({ ...i, key: i.key ?? cartKey(i.id, i.color, i.size) })));
     } catch {
       /* giỏ hàng hỏng thì bỏ qua */
     }
@@ -57,25 +63,26 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const add = useCallback<CartContextValue["add"]>(
     (item, qty = 1) => {
+      const key = cartKey(item.id, item.color, item.size);
       setItems((prev) => {
-        const found = prev.find((p) => p.id === item.id);
+        const found = prev.find((p) => p.key === key);
         if (found) {
-          return prev.map((p) => (p.id === item.id ? { ...p, ...item, qty: Math.min(p.qty + qty, item.stock || 99) } : p));
+          return prev.map((p) => (p.key === key ? { ...p, ...item, qty: Math.min(p.qty + qty, item.stock || 99) } : p));
         }
-        return [...prev, { ...item, qty: Math.min(qty, item.stock || 99) }];
+        return [...prev, { ...item, key, qty: Math.min(qty, item.stock || 99) }];
       });
       showToast(item.name);
     },
     [showToast],
   );
 
-  const setQty = useCallback((id: number, qty: number) => {
+  const setQty = useCallback((key: string, qty: number) => {
     setItems((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, qty: Math.max(1, Math.min(qty, p.stock || 99)) } : p)),
+      prev.map((p) => (p.key === key ? { ...p, qty: Math.max(1, Math.min(qty, p.stock || 99)) } : p)),
     );
   }, []);
 
-  const remove = useCallback((id: number) => setItems((prev) => prev.filter((p) => p.id !== id)), []);
+  const remove = useCallback((key: string) => setItems((prev) => prev.filter((p) => p.key !== key)), []);
   const clear = useCallback(() => setItems([]), []);
 
   const value = useMemo<CartContextValue>(

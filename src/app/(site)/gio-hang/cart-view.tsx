@@ -6,6 +6,7 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import { useCart } from "@/components/cart-provider";
 import { formatVnd } from "@/lib/format";
 import { site } from "@/lib/site";
+import { variantLabel } from "@/lib/variants";
 
 export function CartView() {
   const { items, ready, subtotal, setQty, remove } = useCart();
@@ -32,24 +33,25 @@ export function CartView() {
     <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px]">
       <ul className="divide-y divide-line border-y border-line">
         {items.map((item) => (
-          <li key={item.id} className="grid grid-cols-[88px_1fr] gap-4 py-6 sm:grid-cols-[120px_1fr_auto] sm:items-center">
+          <li key={item.key} className="grid grid-cols-[88px_1fr] gap-4 py-6 sm:grid-cols-[120px_1fr_auto] sm:items-center">
             <Link href={`/san-pham/${item.slug}`} className="relative aspect-square overflow-hidden rounded-[6px] bg-plaster">
               {item.image && <Image src={item.image} alt="" fill sizes="120px" className="object-cover" />}
             </Link>
             <div>
               <Link href={`/san-pham/${item.slug}`} className="font-semibold hover:text-walnut">{item.name}</Link>
+              {(item.color || item.size) && <p className="mt-0.5 text-sm">{variantLabel(item.color, item.size)}</p>}
               <p className="mt-1 text-sm text-ink-soft">{formatVnd(item.price)} / sản phẩm</p>
               <div className="mt-3 flex items-center gap-3">
                 <div className="inline-flex h-11 items-center rounded-full border-[1.5px] border-line bg-white" role="group" aria-label={`Số lượng ${item.name}`}>
-                  <button type="button" onClick={() => setQty(item.id, item.qty - 1)} disabled={item.qty <= 1} className="grid size-11 cursor-pointer place-items-center rounded-full hover:bg-plaster disabled:opacity-40" aria-label="Giảm">
+                  <button type="button" onClick={() => setQty(item.key, item.qty - 1)} disabled={item.qty <= 1} className="grid size-11 cursor-pointer place-items-center rounded-full hover:bg-plaster disabled:opacity-40" aria-label="Giảm">
                     <Minus className="size-4" aria-hidden />
                   </button>
                   <output className="w-7 text-center font-semibold">{item.qty}</output>
-                  <button type="button" onClick={() => setQty(item.id, item.qty + 1)} disabled={item.qty >= item.stock} className="grid size-11 cursor-pointer place-items-center rounded-full hover:bg-plaster disabled:opacity-40" aria-label="Tăng">
+                  <button type="button" onClick={() => setQty(item.key, item.qty + 1)} disabled={item.qty >= item.stock} className="grid size-11 cursor-pointer place-items-center rounded-full hover:bg-plaster disabled:opacity-40" aria-label="Tăng">
                     <Plus className="size-4" aria-hidden />
                   </button>
                 </div>
-                <button type="button" onClick={() => remove(item.id)} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 px-2 text-sm text-ink-soft hover:text-danger">
+                <button type="button" onClick={() => remove(item.key)} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 px-2 text-sm text-ink-soft hover:text-danger">
                   <Trash2 className="size-4" aria-hidden />
                   Xóa
                 </button>

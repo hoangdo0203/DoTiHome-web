@@ -63,7 +63,7 @@ export default async function AccountPage() {
                     <p className="mt-1 text-sm text-ink-soft">Đặt ngày {formatDate(o.createdAt)}, {o.paymentMethod === "cod" ? "thanh toán khi nhận hàng" : "chuyển khoản"}</p>
                     <ul className="mt-3 space-y-1 text-[0.95rem]">
                       {items.filter((i) => i.orderId === o.id).map((i) => (
-                        <li key={i.id}>{i.name} × {i.quantity}</li>
+                        <li key={i.id}>{i.name}{i.variant && ` (${i.variant})`} × {i.quantity}</li>
                       ))}
                     </ul>
                     <p className="mt-3 border-t border-line pt-3 font-semibold">Tổng {formatVnd(o.total)}</p>

@@ -61,6 +61,35 @@ function isUniqueViolation(err: unknown) {
 
 /* ---------- sản phẩm ---------- */
 
+const optionalMoney = z.union([z.null(), z.literal("").transform(() => null), z.coerce.number().int().positive("Giá phải lớn hơn 0")]);
+
+const optionsSchema = z
+  .object({
+    colors: z
+      .array(
+        z.object({
+          name: z.string().trim().min(1, "Nhập tên màu").max(60, "Tên màu tối đa 60 ký tự"),
+          hex: z.string().trim().regex(/^(#[0-9a-fA-F]{6})?$/, "Mã màu không hợp lệ"),
+        }),
+      )
+      .max(20, "Tối đa 20 màu"),
+    sizes: z
+      .array(
+        z
+          .object({
+            label: z.string().trim().min(1, "Nhập tên kích thước").max(80, "Kích thước tối đa 80 ký tự"),
+            price: optionalMoney,
+            salePrice: optionalMoney,
+          })
+          .refine((sz) => sz.salePrice === null || (sz.price !== null && sz.salePrice < sz.price), {
+            message: "Giá khuyến mãi của kích thước cần có giá gốc và phải thấp hơn giá gốc",
+          }),
+      )
+      .max(20, "Tối đa 20 kích thước"),
+  })
+  .refine((o) => new Set(o.colors.map((c) => c.name.toLowerCase())).size === o.colors.length, { message: "Có hai màu trùng tên" })
+  .refine((o) => new Set(o.sizes.map((sz) => sz.label.toLowerCase())).size === o.sizes.length, { message: "Có hai kích thước trùng tên" });
+
 const productSchema = z
   .object({
     name: z.string().trim().min(2, "Nhập tên sản phẩm"),
@@ -76,10 +105,20 @@ const productSchema = z
     color: optionalText,
     warranty: optionalText,
     images: z.array(imageUrl).min(1, "Cần ít nhất một ảnh"),
+    options: optionsSchema,
     featured: z.boolean(),
     active: z.boolean(),
   })
   .refine((d) => d.salePrice === null || d.salePrice < d.price, { path: ["salePrice"], message: "Giá khuyến mãi phải thấp hơn giá gốc" });
+
+/** Đọc ô ẩn "options" (JSON) của form sản phẩm; hỏng thì coi như chưa có phân loại. */
+function parseOptions(raw: FormDataEntryValue | null): unknown {
+  try {
+    return JSON.parse(String(raw ?? "")) ?? { colors: [], sizes: [] };
+  } catch {
+    return { colors: [], sizes: [] };
+  }
+}
 
 export async function saveProduct(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
@@ -98,10 +137,26 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     color: formData.get("color") ?? "",
     warranty: formData.get("warranty") ?? "",
     images: lines(formData.get("images")),
+    options: parseOptions(formData.get("options")),
     featured: formData.get("featured") === "on",
     active: formData.get("active") === "on",
   });
-  if (!parsed.success) return invalid(formData, parsed.error);
+  if (!parsed.success) {
+    // Lỗi bên trong danh sách màu / kích thước được gom về ô "options".
+    const optionIssues = parsed.error.issues.filter((i) => i.path[0] === "options");
+    const res = invalid(formData, parsed.error);
+    if (optionIssues.length) {
+      res.errors = {
+        ...res.errors,
+        options: optionIssues.map((i) => {
+          const [, kind, n] = i.path;
+          const where = typeof n === "number" ? `${kind === "colors" ? "Màu" : "Kích thước"} ${n + 1}: ` : "";
+          return where + i.message;
+        }),
+      };
+    }
+    return res;
+  }
   const data = { ...parsed.data, slug: slugify(parsed.data.slug || parsed.data.name) };
   try {
     if (id) await db.update(schema.products).set(data).where(eq(schema.products.id, id));

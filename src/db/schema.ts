@@ -30,6 +30,11 @@ export const categories = pgTable("categories", {
   sort: integer("sort").notNull().default(0),
 });
 
+/** Phân loại khách chọn khi mua. Kích thước có thể có giá riêng (để null thì dùng giá của sản phẩm). */
+export type ProductColor = { name: string; hex: string };
+export type ProductSize = { label: string; price: number | null; salePrice: number | null };
+export type ProductOptions = { colors: ProductColor[]; sizes: ProductSize[] };
+
 export const products = pgTable("products", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 200 }).notNull(),
@@ -44,6 +49,7 @@ export const products = pgTable("products", {
   dimensions: varchar("dimensions", { length: 200 }),
   color: varchar("color", { length: 120 }),
   warranty: varchar("warranty", { length: 120 }),
+  options: jsonb("options").$type<ProductOptions>().notNull().default({ colors: [], sizes: [] }),
   stock: integer("stock").notNull().default(0),
   featured: boolean("featured").notNull().default(false),
   active: boolean("active").notNull().default(true),
@@ -79,6 +85,8 @@ export const orderItems = pgTable("order_items", {
   image: text("image"),
   price: integer("price").notNull(),
   quantity: integer("quantity").notNull(),
+  /** Phân loại khách đã chọn, ví dụ "Màu: Nâu óc chó · Kích thước: 70 × 140 cm" */
+  variant: varchar("variant", { length: 200 }),
 });
 
 export const wishlist = pgTable(

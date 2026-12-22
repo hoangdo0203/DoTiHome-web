@@ -38,6 +38,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
                 </div>
                 <div className="flex-1">
                   <p className="font-semibold">{i.name}</p>
+                  {i.variant && <p className="text-sm">{i.variant}</p>}
                   <p className="text-sm text-ink-soft">{formatVnd(i.price)} × {i.quantity}</p>
                 </div>
                 <p className="font-semibold">{formatVnd(i.price * i.quantity)}</p>

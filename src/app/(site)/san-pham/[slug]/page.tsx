@@ -5,14 +5,14 @@ import { and, eq } from "drizzle-orm";
 import { Heart, Ruler, ShieldCheck, Truck } from "lucide-react";
 import { db, schema } from "@/db";
 import { Gallery } from "@/components/gallery";
-import { Price } from "@/components/price";
-import { AddToCartButton } from "@/components/add-to-cart";
+import { ProductBuyBox } from "@/components/product-buy-box";
 import { ProductCard } from "@/components/product-card";
 import { RichText } from "@/components/rich-text";
 import { toggleWishlist } from "@/app/actions/wishlist";
 import { getSession } from "@/lib/auth";
 import { getProductBySlug, getRelatedProducts } from "@/lib/queries";
-import { effectivePrice, formatVnd } from "@/lib/format";
+import { formatVnd } from "@/lib/format";
+import { lowestPricing, payPrice } from "@/lib/variants";
 import { site } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -62,7 +62,7 @@ export default async function ProductPage({ params }: Props) {
     offers: {
       "@type": "Offer",
       priceCurrency: "VND",
-      price: effectivePrice(product),
+      price: payPrice(lowestPricing(product)),
       availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     },
   };
@@ -86,19 +86,18 @@ export default async function ProductPage({ params }: Props) {
         <div className="lg:pt-4">
           <h1 className="text-4xl sm:text-5xl">{product.name}</h1>
           {product.shortDesc && <p className="mt-4 text-lg text-ink-soft">{product.shortDesc}</p>}
-          <div className="mt-6">
-            <Price price={product.price} salePrice={product.salePrice} size="lg" />
-          </div>
-          <p className={`mt-2 text-sm font-medium ${product.stock > 0 ? "text-ok" : "text-danger"}`}>
-            {product.stock > 0
-              ? product.stock <= 3
-                ? `Còn ${product.stock} sản phẩm tại kho`
-                : "Còn hàng, giao trong 3–5 ngày"
-              : "Tạm hết hàng. Gọi để đặt sản xuất theo yêu cầu."}
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <AddToCartButton product={product} />
+          <ProductBuyBox
+            product={product}
+            stockNote={
+              <p className={`mt-2 text-sm font-medium ${product.stock > 0 ? "text-ok" : "text-danger"}`}>
+                {product.stock > 0
+                  ? product.stock <= 3
+                    ? `Còn ${product.stock} sản phẩm tại kho`
+                    : "Còn hàng, giao trong 3–5 ngày"
+                  : "Tạm hết hàng. Gọi để đặt sản xuất theo yêu cầu."}
+              </p>
+            }
+          >
             <form action={toggleWishlist}>
               <input type="hidden" name="productId" value={product.id} />
               <input type="hidden" name="back" value={`/san-pham/${product.slug}`} />
@@ -112,7 +111,7 @@ export default async function ProductPage({ params }: Props) {
                 <Heart className={`size-5 ${saved ? "fill-sale text-sale" : ""}`} aria-hidden />
               </button>
             </form>
-          </div>
+          </ProductBuyBox>
 
           <ul className="mt-8 space-y-3 border-y border-line py-6 text-[0.95rem]">
             <li className="flex gap-3">

@@ -7,9 +7,9 @@ import { inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { getSession } from "@/lib/auth";
-import { effectivePrice } from "@/lib/format";
 import { site } from "@/lib/site";
 import { phoneSchema, pickValues, type FormState } from "@/lib/validation";
+import { optionsOf, payPrice, sizePricing, variantLabel } from "@/lib/variants";
 
 const FIELDS = ["customerName", "phone", "email", "address", "note", "paymentMethod"];
 
@@ -21,7 +21,14 @@ const checkoutSchema = z.object({
   note: z.string().trim().max(1000).optional(),
   paymentMethod: z.enum(["cod", "bank"], { error: "Chọn cách thanh toán" }),
   items: z
-    .array(z.object({ id: z.number().int().positive(), qty: z.number().int().min(1).max(99) }))
+    .array(
+      z.object({
+        id: z.number().int().positive(),
+        qty: z.number().int().min(1).max(99),
+        color: z.string().max(120).optional(),
+        size: z.string().max(120).optional(),
+      }),
+    )
     .min(1, "Giỏ hàng đang trống"),
 });
 
@@ -52,20 +59,32 @@ export async function placeOrder(_prev: FormState, formData: FormData): Promise<
   const ids = data.items.map((i) => i.id);
   const products = await db.select().from(schema.products).where(inArray(schema.products.id, ids));
 
-  const lines: { product: (typeof products)[number]; qty: number; price: number }[] = [];
+  const fail = (message: string): FormState => ({ ok: false, values: pickValues(formData, FIELDS), message });
+  const lines: { product: (typeof products)[number]; qty: number; price: number; variant: string | null }[] = [];
+  const wanted = new Map<number, number>();
   for (const item of data.items) {
     const p = products.find((x) => x.id === item.id);
-    if (!p || !p.active) {
-      return { ok: false, values: pickValues(formData, FIELDS), message: "Một sản phẩm trong giỏ đã ngừng bán. Hãy xóa sản phẩm đó và thử lại." };
+    if (!p || !p.active) return fail("Một sản phẩm trong giỏ đã ngừng bán. Hãy xóa sản phẩm đó và thử lại.");
+
+    // Phân loại phải còn trong sản phẩm; admin đổi phân loại sau khi khách bỏ vào giỏ thì báo chọn lại.
+    const { colors, sizes } = optionsOf(p);
+    const color = colors.find((c) => c.name === item.color);
+    const size = sizes.find((sz) => sz.label === item.size);
+    if ((colors.length > 0 && !color) || (sizes.length > 0 && !size) || (!colors.length && item.color) || (!sizes.length && item.size)) {
+      return fail(`Phân loại của ${p.name} đã thay đổi. Hãy xóa sản phẩm này khỏi giỏ và chọn lại màu, kích thước.`);
     }
-    if (p.stock < item.qty) {
-      return {
-        ok: false,
-        values: pickValues(formData, FIELDS),
-        message: p.stock > 0 ? `${p.name} chỉ còn ${p.stock} sản phẩm. Hãy giảm số lượng.` : `${p.name} đã hết hàng.`,
-      };
+
+    const total = (wanted.get(p.id) ?? 0) + item.qty;
+    wanted.set(p.id, total);
+    if (p.stock < total) {
+      return fail(p.stock > 0 ? `${p.name} chỉ còn ${p.stock} sản phẩm. Hãy giảm số lượng.` : `${p.name} đã hết hàng.`);
     }
-    lines.push({ product: p, qty: item.qty, price: effectivePrice(p) });
+    lines.push({
+      product: p,
+      qty: item.qty,
+      price: payPrice(sizePricing(p, size)),
+      variant: variantLabel(color?.name, size?.label) || null,
+    });
   }
 
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
@@ -99,6 +118,7 @@ export async function placeOrder(_prev: FormState, formData: FormData): Promise<
           image: l.product.images[0] ?? null,
           price: l.price,
           quantity: l.qty,
+          variant: l.variant,
         })),
       );
       for (const l of lines) {
