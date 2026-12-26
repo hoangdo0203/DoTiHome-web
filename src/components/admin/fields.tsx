@@ -98,6 +98,10 @@ export function ImagesField({
     setUploadError(null);
     const fd = new FormData();
     fd.set("file", file);
+    // Đặt tên file ảnh theo tên sản phẩm (hoặc tiêu đề bài viết, dự án) đang nhập trong form.
+    const form = fileRef.current?.form;
+    const named = form?.elements.namedItem("name") ?? form?.elements.namedItem("title");
+    if (named instanceof HTMLInputElement && named.value.trim()) fd.set("hint", named.value);
     start(async () => {
       const res = await uploadImage(fd);
       if (res.error) setUploadError(res.error);

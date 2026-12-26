@@ -14,7 +14,7 @@ import { getProductBySlug, getRelatedProducts } from "@/lib/queries";
 import { formatVnd } from "@/lib/format";
 import { lowestPricing, payPrice } from "@/lib/variants";
 import { getSettings, phoneHref, zaloContact } from "@/lib/settings";
-import { site } from "@/lib/site";
+import { absoluteUrl, site } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -26,7 +26,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: product.name,
     description: product.shortDesc ?? undefined,
-    openGraph: { images: product.images.slice(0, 1) },
+    // Một địa chỉ chính cho mỗi sản phẩm (bỏ qua ?tham-so khi Google gộp trang trùng).
+    alternates: { canonical: `/san-pham/${product.slug}` },
+    openGraph: {
+      type: "website",
+      locale: "vi_VN",
+      siteName: site.name,
+      title: product.name,
+      description: product.shortDesc ?? undefined,
+      url: `/san-pham/${product.slug}`,
+      images: product.images.slice(0, 1).map((src) => ({ url: absoluteUrl(src), alt: product.name })),
+    },
   };
 }
 
@@ -61,13 +71,21 @@ export default async function ProductPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
-    image: product.images,
-    description: product.shortDesc,
+    url: absoluteUrl(`/san-pham/${product.slug}`),
+    // Google cần địa chỉ ảnh đầy đủ (https://...), không nhận "/uploads/..." một cách chắc chắn.
+    image: product.images.map(absoluteUrl),
+    description: product.shortDesc ?? undefined,
+    sku: `DTH-${product.id}`,
+    ...(category ? { category: category.name } : {}),
+    ...(product.material ? { material: product.material } : {}),
+    ...(product.color ? { color: product.color } : {}),
     brand: { "@type": "Brand", name: site.name },
     // Giá liên hệ: không khai báo giá với Google.
     ...(!product.contactPrice && {
       offers: {
         "@type": "Offer",
+        url: absoluteUrl(`/san-pham/${product.slug}`),
+        itemCondition: "https://schema.org/NewCondition",
         priceCurrency: "VND",
         price: payPrice(lowestPricing(product)),
         availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
