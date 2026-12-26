@@ -65,6 +65,7 @@ export async function placeOrder(_prev: FormState, formData: FormData): Promise<
   for (const item of data.items) {
     const p = products.find((x) => x.id === item.id);
     if (!p || !p.active) return fail("Một sản phẩm trong giỏ đã ngừng bán. Hãy xóa sản phẩm đó và thử lại.");
+    if (p.contactPrice) return fail(`${p.name} hiện để giá liên hệ. Hãy xóa sản phẩm này khỏi giỏ và liên hệ với chúng tôi để được báo giá.`);
 
     // Phân loại phải còn trong sản phẩm; admin đổi phân loại sau khi khách bỏ vào giỏ thì báo chọn lại.
     const { colors, sizes } = optionsOf(p);

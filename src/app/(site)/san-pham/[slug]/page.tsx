@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
-import { Heart, Ruler, ShieldCheck, Truck } from "lucide-react";
+import { Heart, MessageCircle, Phone, Ruler, ShieldCheck, Truck } from "lucide-react";
 import { db, schema } from "@/db";
 import { Gallery } from "@/components/gallery";
 import { ProductBuyBox } from "@/components/product-buy-box";
@@ -13,6 +13,7 @@ import { getSession } from "@/lib/auth";
 import { getProductBySlug, getRelatedProducts } from "@/lib/queries";
 import { formatVnd } from "@/lib/format";
 import { lowestPricing, payPrice } from "@/lib/variants";
+import { getSettings, phoneHref, zaloContact } from "@/lib/settings";
 import { site } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -35,7 +36,11 @@ export default async function ProductPage({ params }: Props) {
   if (!row) notFound();
   const { product, category } = row;
 
-  const [related, session] = await Promise.all([getRelatedProducts(product.id, product.categoryId), getSession()]);
+  const [related, session, settings] = await Promise.all([
+    getRelatedProducts(product.id, product.categoryId),
+    getSession(),
+    getSettings(),
+  ]);
   let saved = false;
   if (session) {
     const found = await db
@@ -59,12 +64,15 @@ export default async function ProductPage({ params }: Props) {
     image: product.images,
     description: product.shortDesc,
     brand: { "@type": "Brand", name: site.name },
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "VND",
-      price: payPrice(lowestPricing(product)),
-      availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-    },
+    // Giá liên hệ: không khai báo giá với Google.
+    ...(!product.contactPrice && {
+      offers: {
+        "@type": "Offer",
+        priceCurrency: "VND",
+        price: payPrice(lowestPricing(product)),
+        availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      },
+    }),
   };
 
   return (
@@ -88,6 +96,18 @@ export default async function ProductPage({ params }: Props) {
           {product.shortDesc && <p className="mt-4 text-lg text-ink-soft">{product.shortDesc}</p>}
           <ProductBuyBox
             product={product}
+            contact={
+              <>
+                <a href={zaloContact(settings)} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                  <MessageCircle className="size-5" aria-hidden />
+                  Nhắn Zalo hỏi giá
+                </a>
+                <a href={phoneHref(settings.phone)} className="btn btn-outline">
+                  <Phone className="size-5" aria-hidden />
+                  {settings.phone}
+                </a>
+              </>
+            }
             stockNote={
               <p className={`mt-2 text-sm font-medium ${product.stock > 0 ? "text-ok" : "text-danger"}`}>
                 {product.stock > 0

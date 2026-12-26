@@ -86,7 +86,7 @@ export default async function AccountPage() {
                     </Link>
                     <div className="flex flex-1 flex-col">
                       <Link href={`/san-pham/${p.slug}`} className="font-semibold hover:text-walnut">{p.name}</Link>
-                      <div className="mt-1 text-sm"><Price price={p.price} salePrice={p.salePrice} /></div>
+                      <div className="mt-1 text-sm"><Price price={p.price} salePrice={p.salePrice} contact={p.contactPrice} /></div>
                       <form action={toggleWishlist} className="mt-auto">
                         <input type="hidden" name="productId" value={p.id} />
                         <input type="hidden" name="back" value="/tai-khoan" />

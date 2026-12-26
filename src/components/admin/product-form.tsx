@@ -51,7 +51,11 @@ export function ProductForm({ product, categories }: { product?: Product; catego
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
-        <TextField name="price" label="Giá bán (₫)" type="number" inputMode="numeric" required defaultValue={val("price")} errors={e} />
+        <div>
+          <CheckField name="contactPrice" label="Giá liên hệ (không hiện giá)" defaultChecked={v ? v.contactPrice === "on" : product?.contactPrice ?? false} />
+          <p className="field-help">Website hiện “Giá liên hệ” và nút hỏi giá qua Zalo, điện thoại thay cho nút thêm vào giỏ. Khi chọn, ô giá bên dưới có thể để trống.</p>
+        </div>
+        <TextField name="price" label="Giá bán (₫)" type="number" inputMode="numeric" required defaultValue={val("price") || ""} errors={e} />
         <TextField name="salePrice" label="Giá khuyến mãi (₫)" type="number" inputMode="numeric" defaultValue={val("salePrice")} errors={e} help="Để trống nếu không giảm giá." />
         <TextField name="stock" label="Tồn kho" type="number" inputMode="numeric" required defaultValue={val("stock") || 0} errors={e} />
         <div className="border-t border-line pt-3">

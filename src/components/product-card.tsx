@@ -4,9 +4,11 @@ import type { Product } from "@/db/schema";
 import { Price } from "./price";
 import { AddToCartButton } from "./add-to-cart";
 import { discountPercent } from "@/lib/format";
+import { getSettings, zaloContact } from "@/lib/settings";
 import { lowestPricing } from "@/lib/variants";
 
-export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
+export async function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
+  const contactHref = product.contactPrice ? zaloContact(await getSettings()) : null;
   const pricing = lowestPricing(product);
   const off = discountPercent(pricing.price, pricing.salePrice);
   return (
@@ -44,10 +46,22 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         {product.material && <p className="line-clamp-1 text-sm text-ink-soft">{product.material}</p>}
         <div className="mt-1 flex items-baseline gap-1.5">
           {pricing.varies && <span className="text-sm text-ink-soft">Từ</span>}
-          <Price price={pricing.price} salePrice={pricing.salePrice} />
+          <Price price={pricing.price} salePrice={pricing.salePrice} contact={product.contactPrice} />
         </div>
         <div className="mt-auto pt-3">
-          <AddToCartButton product={product} compact />
+          {contactHref ? (
+            <a
+              href={contactHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-outline btn-sm w-full"
+              aria-label={`Liên hệ báo giá ${product.name} qua Zalo`}
+            >
+              Liên hệ báo giá
+            </a>
+          ) : (
+            <AddToCartButton product={product} compact />
+          )}
         </div>
       </div>
     </article>

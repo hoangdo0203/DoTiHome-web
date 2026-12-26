@@ -13,6 +13,7 @@ type P = {
   name: string;
   price: number;
   salePrice: number | null;
+  contactPrice: boolean;
   images: string[];
   stock: number;
   options: ProductOptions | null;
@@ -22,11 +23,14 @@ type P = {
 export function ProductBuyBox({
   product,
   stockNote,
+  contact,
   children,
 }: {
   product: P;
   /** Dòng tình trạng kho, hiện ngay dưới giá */
   stockNote: React.ReactNode;
+  /** Nút hỏi giá, thay cho nút thêm vào giỏ khi sản phẩm để "Giá liên hệ" */
+  contact: React.ReactNode;
   /** Nút phụ cạnh nút thêm vào giỏ (yêu thích) */
   children?: React.ReactNode;
 }) {
@@ -59,7 +63,7 @@ export function ProductBuyBox({
     <>
       <div className="mt-6">
         {showFrom && <p className="text-sm text-ink-soft">Giá từ</p>}
-        <Price price={pricing.price} salePrice={pricing.salePrice} size="lg" />
+        <Price price={pricing.price} salePrice={pricing.salePrice} size="lg" contact={product.contactPrice} />
       </div>
       {stockNote}
 
@@ -125,15 +129,19 @@ export function ProductBuyBox({
       )}
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
-        <AddToCartButton
-          product={product}
-          onBlocked={blocked}
-          selection={{
-            color: color === null ? undefined : colors[color].name,
-            size: chosenSize?.label,
-            price: payPrice(pricing),
-          }}
-        />
+        {product.contactPrice ? (
+          contact
+        ) : (
+          <AddToCartButton
+            product={product}
+            onBlocked={blocked}
+            selection={{
+              color: color === null ? undefined : colors[color].name,
+              size: chosenSize?.label,
+              price: payPrice(pricing),
+            }}
+          />
+        )}
         {children}
       </div>
     </>
