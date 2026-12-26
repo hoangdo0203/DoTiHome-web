@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
-import { Heart, Ruler, ShieldCheck, Truck } from "lucide-react";
+import { Heart, MessageCircle, Phone, Ruler, ShieldCheck, Truck } from "lucide-react";
 import { db, schema } from "@/db";
 import { Gallery } from "@/components/gallery";
 import { ProductBuyBox } from "@/components/product-buy-box";
@@ -14,6 +14,7 @@ import { getProductBySlug, getRelatedProducts } from "@/lib/queries";
 import { formatVnd } from "@/lib/format";
 import { lowestPricing, payPrice } from "@/lib/variants";
 import { site } from "@/lib/site";
+import { getSettings, phoneHref, zaloHref } from "@/lib/settings";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -35,7 +36,12 @@ export default async function ProductPage({ params }: Props) {
   if (!row) notFound();
   const { product, category } = row;
 
-  const [related, session] = await Promise.all([getRelatedProducts(product.id, product.categoryId), getSession()]);
+  const [related, session, settings] = await Promise.all([
+    getRelatedProducts(product.id, product.categoryId),
+    getSession(),
+    getSettings(),
+  ]);
+  const zalo = settings.zalo || settings.phone;
   let saved = false;
   if (session) {
     const found = await db
@@ -112,6 +118,29 @@ export default async function ProductPage({ params }: Props) {
               </button>
             </form>
           </ProductBuyBox>
+
+          {(zalo || settings.phone) && (
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              {zalo && (
+                <a
+                  href={zaloHref(zalo)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline flex-1 sm:flex-none sm:px-8"
+                  aria-label={`Liên hệ giá ${product.name} qua Zalo`}
+                >
+                  <MessageCircle className="size-5" aria-hidden />
+                  Liên hệ giá
+                </a>
+              )}
+              {settings.phone && (
+                <a href={phoneHref(settings.phone)} className="link text-sm font-semibold">
+                  <Phone className="mr-1 inline size-4 align-[-2px]" aria-hidden />
+                  Gọi {settings.phone}
+                </a>
+              )}
+            </div>
+          )}
 
           <ul className="mt-8 space-y-3 border-y border-line py-6 text-[0.95rem]">
             <li className="flex gap-3">
