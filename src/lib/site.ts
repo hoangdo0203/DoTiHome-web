@@ -11,6 +11,11 @@ export const site = {
   },
 };
 
+/** Đổi đường dẫn ảnh "/uploads/..." thành địa chỉ đầy đủ (Google cần địa chỉ đầy đủ trong sitemap và dữ liệu sản phẩm). */
+export function absoluteUrl(src: string) {
+  return /^https?:\/\//.test(src) ? src : `${site.url}${src.startsWith("/") ? "" : "/"}${src}`;
+}
+
 export const nav = [
   { href: "/san-pham", label: "Sản phẩm" },
   { href: "/dich-vu", label: "Thiết kế & thi công" },

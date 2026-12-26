@@ -328,7 +328,10 @@ export async function uploadImage(formData: FormData): Promise<{ url?: string; e
   if (!ext) return { error: "Chỉ nhận ảnh JPG, PNG, WebP hoặc AVIF" };
   if (file.size > MAX_UPLOAD) return { error: "Ảnh lớn hơn 4 MB. Hãy nén ảnh trước khi tải lên." };
 
-  const name = `${Date.now()}-${randomBytes(4).toString("hex")}.${ext}`;
+  // Tên file có chữ (vd. "ban-an-gap-gon-...jpg") giúp Google Hình ảnh hiểu ảnh; lấy từ tên sản phẩm đang sửa, không có thì từ tên file gốc.
+  const hint = String(formData.get("hint") ?? "").trim() || file.name.replace(/\.[^.]+$/, "");
+  const base = slugify(hint).slice(0, 60).replace(/-+$/, "") || "anh";
+  const name = `${base}-${Date.now().toString(36)}${randomBytes(2).toString("hex")}.${ext}`;
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const { put } = await import("@vercel/blob");
     const blob = await put(`dotihome/${name}`, file, { access: "public", contentType: file.type });
