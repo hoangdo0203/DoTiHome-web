@@ -32,7 +32,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
             </td>
             <td className="px-4 py-3">{c?.name ?? "Chưa phân loại"}</td>
             <td className="px-4 py-3">
-              {p.salePrice ? (<><span className="font-semibold text-sale">{formatVnd(p.salePrice)}</span><br /><span className="text-ink-soft line-through">{formatVnd(p.price)}</span></>) : formatVnd(p.price)}
+              {p.contactPrice ? <span className="font-semibold">Giá liên hệ</span> : p.salePrice ? (<><span className="font-semibold text-sale">{formatVnd(p.salePrice)}</span><br /><span className="text-ink-soft line-through">{formatVnd(p.price)}</span></>) : formatVnd(p.price)}
             </td>
             <td className={`px-4 py-3 font-semibold ${p.stock <= 0 ? "text-danger" : p.stock <= 3 ? "text-sale" : ""}`}>{p.stock}</td>
             <td className="px-4 py-3">{p.active ? (p.featured ? "Đang bán, nổi bật" : "Đang bán") : "Đã ẩn"}</td>

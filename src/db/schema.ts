@@ -42,6 +42,8 @@ export const products = pgTable("products", {
   categoryId: integer("category_id").references(() => categories.id, { onDelete: "set null" }),
   price: integer("price").notNull(),
   salePrice: integer("sale_price"),
+  /** Bật thì website hiện "Giá liên hệ" thay cho giá, khách không đặt mua trực tiếp được. */
+  contactPrice: boolean("contact_price").notNull().default(false),
   shortDesc: text("short_desc"),
   description: text("description"),
   images: jsonb("images").$type<string[]>().notNull().default([]),

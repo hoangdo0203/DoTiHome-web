@@ -32,6 +32,16 @@ export function lowestPricing(p: Priced): { price: number; salePrice: number | n
   return { ...min, varies: new Set(all.map(payPrice)).size > 1 };
 }
 
+/**
+ * Sản phẩm "Giá liên hệ": xóa mọi mức giá trước khi đưa ra trang bán hàng,
+ * để giá không lộ trong mã nguồn trang (dữ liệu gửi xuống trình duyệt).
+ */
+export function hidePrices<T extends Priced & { contactPrice: boolean }>(p: T): T {
+  if (!p.contactPrice) return p;
+  const { colors, sizes } = optionsOf(p);
+  return { ...p, price: 0, salePrice: null, options: { colors, sizes: sizes.map((s) => ({ label: s.label, price: null, salePrice: null })) } };
+}
+
 export function variantLabel(color?: string | null, size?: string | null) {
   return [color && `Màu: ${color}`, size && `Kích thước: ${size}`].filter(Boolean).join(" · ");
 }

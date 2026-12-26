@@ -4,13 +4,17 @@ export function Price({
   price,
   salePrice,
   size = "md",
+  contact = false,
 }: {
   price: number;
   salePrice: number | null;
   size?: "md" | "lg";
+  /** Sản phẩm không công khai giá */
+  contact?: boolean;
 }) {
   const off = discountPercent(price, salePrice);
   const big = size === "lg";
+  if (contact) return <p className={big ? "text-2xl font-semibold" : "font-semibold"}>Giá liên hệ</p>;
   if (!off) {
     return <p className={big ? "text-2xl font-semibold" : "font-semibold"}>{formatVnd(price)}</p>;
   }

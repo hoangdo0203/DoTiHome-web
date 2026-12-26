@@ -95,7 +95,8 @@ const productSchema = z
     name: z.string().trim().min(2, "Nhập tên sản phẩm"),
     slug: z.string().trim(),
     categoryId: z.coerce.number().int().positive().nullable(),
-    price: money.refine((v) => v > 0, "Giá phải lớn hơn 0"),
+    price: money,
+    contactPrice: z.boolean(),
     salePrice: z.union([z.literal("").transform(() => null), money]).nullable(),
     stock: z.coerce.number().int().min(0, "Không được âm"),
     shortDesc: optionalText,
@@ -109,7 +110,9 @@ const productSchema = z
     featured: z.boolean(),
     active: z.boolean(),
   })
-  .refine((d) => d.salePrice === null || d.salePrice < d.price, { path: ["salePrice"], message: "Giá khuyến mãi phải thấp hơn giá gốc" });
+  // Giá liên hệ: giá chỉ để admin ghi nhớ, được phép bỏ trống (lưu là 0).
+  .refine((d) => d.contactPrice || d.price > 0, { path: ["price"], message: "Giá phải lớn hơn 0, hoặc chọn Giá liên hệ" })
+  .refine((d) => d.contactPrice || d.salePrice === null || d.salePrice < d.price, { path: ["salePrice"], message: "Giá khuyến mãi phải thấp hơn giá gốc" });
 
 /** Đọc ô ẩn "options" (JSON) của form sản phẩm; hỏng thì coi như chưa có phân loại. */
 function parseOptions(raw: FormDataEntryValue | null): unknown {
@@ -127,7 +130,8 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     name: formData.get("name"),
     slug: formData.get("slug") ?? "",
     categoryId: formData.get("categoryId") ? formData.get("categoryId") : null,
-    price: formData.get("price"),
+    price: formData.get("price") || 0,
+    contactPrice: formData.get("contactPrice") === "on",
     salePrice: formData.get("salePrice") ?? "",
     stock: formData.get("stock"),
     shortDesc: formData.get("shortDesc") ?? "",

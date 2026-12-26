@@ -65,13 +65,13 @@ export { phoneHref } from "./phone";
 /** Đường dẫn Zalo: nhận số điện thoại hoặc link zalo.me. */
 export const zaloHref = (zalo: string) => (/^https?:\/\//.test(zalo) ? zalo : `https://zalo.me/${zalo.replace(/\D/g, "")}`);
 
+/** Link Zalo để khách hỏi giá; chưa nhập Zalo thì dùng số điện thoại (đa số cửa hàng dùng chung số cho Zalo). */
+export const zaloContact = (s: Pick<SiteSettings, "zalo" | "phone">) => zaloHref(s.zalo || s.phone);
 
 export function socialLinks(s: Pick<SiteSettings, "facebook" | "tiktok" | "zalo" | "phone">): SocialLink[] {
   const out: SocialLink[] = [];
   if (s.facebook) out.push({ kind: "facebook", label: "Facebook", href: s.facebook });
   if (s.tiktok) out.push({ kind: "tiktok", label: "TikTok", href: s.tiktok });
-  // Chưa nhập Zalo thì dùng số điện thoại (đa số cửa hàng dùng chung số cho Zalo).
-  const zalo = s.zalo || s.phone;
-  if (zalo) out.push({ kind: "zalo", label: "Zalo", href: zaloHref(zalo) });
+  if (s.zalo || s.phone) out.push({ kind: "zalo", label: "Zalo", href: zaloContact(s) });
   return out;
 }
