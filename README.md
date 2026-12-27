@@ -73,3 +73,9 @@ scripts/db-setup.ts  tạo bảng, nạp dữ liệu mẫu, tạo admin
 ```
 
 Khi sửa `src/db/schema.ts`, chạy `npm run db:generate` để tạo migration mới rồi `npm run db:setup`.
+
+## Google Merchant Center (hiện sản phẩm miễn phí trên Google Mua sắm)
+
+Website có sẵn nguồn dữ liệu sản phẩm tại `/google-merchant.xml` (ví dụ https://dotihome.com.vn/google-merchant.xml).
+Trong Merchant Center: Sản phẩm > Thêm sản phẩm > Thêm nguồn dữ liệu > Tệp trên trang web của bạn, dán địa chỉ trên, chọn tải hằng ngày.
+Nguồn chỉ có sản phẩm đang bán, có giá công khai và có ảnh tải lên từ /admin (sản phẩm mẫu dùng ảnh Unsplash không nằm trong nguồn).
