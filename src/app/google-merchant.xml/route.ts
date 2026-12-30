@@ -1,6 +1,7 @@
 import { and, asc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { site } from "@/lib/site";
+import { googleListing } from "@/lib/google-feed";
 import { optionsOf, sizePricing } from "@/lib/variants";
 
 /**
@@ -39,6 +40,13 @@ const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimE
 const tag = (name: string, value: string | number | null | undefined) =>
   value === null || value === undefined || value === "" ? "" : `      <g:${name}>${xml(String(value))}</g:${name}>\n`;
 
+const detailTag = (d: { section: string; name: string; value: string }) =>
+  "      <g:product_detail>\n" +
+  `        <g:section_name>${xml(d.section)}</g:section_name>\n` +
+  `        <g:attribute_name>${xml(d.name)}</g:attribute_name>\n` +
+  `        <g:attribute_value>${xml(d.value)}</g:attribute_value>\n` +
+  "      </g:product_detail>\n";
+
 export async function GET() {
   const rows = await db
     .select({ product: products, category: categories })
@@ -71,13 +79,16 @@ export async function GET() {
 
     for (const v of variants) {
       if (v.price <= 0) continue;
-      const title = cut(v.size ? `${p.name} - ${v.size}` : p.name, MAX_TITLE);
+      // Tên, câu mở đầu, ý nổi bật và danh mục riêng cho Google (src/lib/google-feed.ts), nếu sản phẩm có.
+      const g = googleListing(p.slug, { size: v.size });
+      const title = cut(g?.title ?? (v.size ? `${p.name} - ${v.size}` : p.name), MAX_TITLE);
+      const itemDescription = g ? cut(`${g.intro}\n\n${description}`, MAX_DESC) : description;
       items.push(
         "    <item>\n" +
           tag("id", v.id) +
           (variants.length > 1 ? tag("item_group_id", `DTH-${p.id}`) : "") +
           tag("title", title) +
-          tag("description", description) +
+          tag("description", itemDescription) +
           tag("link", link) +
           tag("image_link", images[0]) +
           images.slice(1, 11).map((src) => tag("additional_image_link", src)).join("") +
@@ -87,10 +98,13 @@ export async function GET() {
           tag("brand", site.name) +
           tag("condition", "new") +
           tag("identifier_exists", "no") +
-          tag("product_type", category?.name ?? null) +
+          tag("google_product_category", g?.googleCategory) +
+          tag("product_type", g?.productType ?? category?.name ?? null) +
           tag("color", color) +
           tag("size", v.size) +
           tag("material", p.material) +
+          (g?.highlights ?? []).slice(0, 10).map((h) => tag("product_highlight", cut(h, 150))).join("") +
+          (g?.details ?? []).map(detailTag).join("") +
           "    </item>\n",
       );
     }
